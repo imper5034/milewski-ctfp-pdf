@@ -1,0 +1,192 @@
+% !TEX root = ../../ctfp-print.tex
+
+\lettrine[lhang=0.17]{没}{有一个好地方}来结束一本关于范畴论的书。总有更多的东西要学。范畴论是一个巨大的学科。与此同时，很明显，相同的主题、概念和模式一遍又一遍地出现。有一种说法是，所有概念都是 Kan 扩展，确实，你可以使用 Kan 扩展来推导极限、余极限、伴随、单子、米田引理等等。范畴本身的概念出现在所有抽象层次上，幺半群和单子的概念也是如此。哪一个是最基本的？事实证明，它们都是相互关联的，在一个永无止境的抽象循环中一个引出另一个。我决定展示这些相互联系可能是结束这本书的好方法。
+
+\section{双范畴}
+
+范畴论最困难的方面之一是视角的不断转换。以集合范畴为例。我们习惯于根据元素来定义集合。空集没有元素。单元素集有一个元素。两个集合的笛卡尔积是一组对，依此类推。但是当谈论范畴 $\Set$ 时，我要求你忘记集合的内容，而是专注于它们之间的态射（箭头）。你被允许不时地窥视幕后，看看 $\Set$ 中的特定通用构造是用元素描述的什么。终对象结果是一个具有一个元素的集合，依此类推。但这些只是健全性检查。
+
+函子被定义为范畴的映射。将映射视为范畴中的态射是很自然的。函子结果是范畴的范畴（如果我们想避免关于大小的问题，则是小范畴）中的态射。通过将函子视为箭头，我们丧失了关于其在范畴内部（其对象和态射）作用的信息，就像我们将函数视为 $\Set$ 中的箭头时丧失了关于函数在集合元素上作用的信息一样。但是任意两个范畴之间的函子也构成一个范畴。这一次，你被要求将一个范畴中的箭头视为另一个范畴中的对象。在函子范畴中，函子是对象，自然变换是态射。我们发现同样的东西可以在一个范畴中是箭头，在另一个范畴中是对象。对象作为名词、箭头作为动词的朴素观点并不成立。
+
+我们可以尝试将它们合并为一个，而不是在两种视图之间切换。这就是我们得到 $\cat{2}$-范畴概念的方式，其中对象称为 0-胞腔，态射称为 1-胞腔，态射之间的态射称为 2-胞腔。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{images/twocat.png}
+  \caption{0-胞腔 $a, b$；1-胞腔 $f, g$；和 2-胞腔 $\alpha$。}
+\end{figure}
+
+\noindent
+范畴的范畴 $\Cat$ 是一个直接的例子。我们有范畴作为 0-胞腔，函子作为 1-胞腔，自然变换作为 2-胞腔。$\cat{2}$-范畴的法则告诉我们，任意两个 0-胞腔之间的 1-胞腔构成一个范畴（换句话说，$\cat{C}(a, b)$ 是一个 Hom 范畴而不是 Hom 集）。这与我们之前的断言非常吻合，即任意两个范畴之间的函子构成一个函子范畴。
+
+特别是，从任何 0-胞腔回到自身的 1-胞腔也构成一个范畴，即 Hom 范畴 $\cat{C}(a, a)$；但那个范畴有更多的结构。$\cat{C}(a, a)$ 的成员可以被视为 $\cat{C}$ 中的箭头或 $\cat{C}(a, a)$ 中的对象。作为箭头，它们可以相互复合。但是当我们把它们看作对象时，复合变成了从一对对象到一个对象的映射。实际上它看起来非常像积——确切地说是张量积。这个张量积有一个单位：恒等 1-胞腔。事实证明，在任何 $\cat{2}$-范畴中，Hom 范畴 $\cat{C}(a, a)$ 自动是一个幺半范畴，其张量积定义为 1-胞腔的复合。结合律和单位律只是从相应的范畴法则中掉出来的。
+
+让我们看看这在我们典型的 $\cat{2}$-范畴 $\Cat$ 例子中意味着什么。Hom 范畴 $\Cat(a, a)$ 是 $a$ 上的自函子范畴。自函子复合在其中扮演张量积的角色。恒等函子是关于这个积的单位。我们之前已经看到自函子构成一个幺半范畴（我们在单子的定义中使用了这个事实），但现在我们看到这是一个更普遍的现象：任何 $\cat{2}$-范畴中的自 1-胞腔构成一个幺半范畴。当我们推广单子时，我们会回到这个问题。
+
+你可能还记得，在一般的幺半范畴中，我们并不坚持幺半群法则被严格满足。单位律和结合律在同构意义下满足通常就足够了。在 $\cat{2}$-范畴中，$\cat{C}(a, a)$ 中的幺半法则遵循 1-胞腔的复合律。这些法则是严格的，所以我们总是得到一个严格幺半范畴。然而，也可以放宽这些法则。例如，我们可以说，恒等 1-胞腔 $\idarrow[a]$ 与另一个 1-胞腔 $f \Colon a \to b$ 的复合是同构于 $f$，而不是等于 $f$。1-胞腔的同构是使用 2-胞腔定义的。换句话说，存在一个 2-胞腔：
+\[\rho \Colon f \circ \idarrow[a] \to f\]
+它有一个逆。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{images/bicat.png}
+  \caption{双范畴中的恒等律在同构意义下成立（一个可逆的 2-胞腔 $\rho$）。}
+\end{figure}
+
+\noindent
+我们可以对左恒等律和结合律做同样的事情。这种放宽的 $\cat{2}$-范畴被称为双范畴（还有一些额外的相容性法则，我在这里省略）。
+
+正如预期的那样，双范畴中的自 1-胞腔构成一个具有非严格法则的一般幺半范畴。
+
+双范畴的一个有趣的例子是跨的范畴。两个对象 $a$ 和 $b$ 之间的跨是一个对象 $x$ 和一对态射：
+\begin{gather*}
+  f \Colon x \to a \\
+  g \Colon x \to b
+\end{gather*}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{images/span.png}
+\end{figure}
+
+\noindent
+你可能还记得我们在范畴积的定义中使用了跨。在这里，我们想把跨看作双范畴中的 1-胞腔。第一步是定义跨的复合。假设我们有一个相邻的跨：
+\begin{gather*}
+  f' \Colon y \to b \\
+  g' \Colon y \to c
+\end{gather*}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/compspan.png}
+\end{figure}
+
+\noindent
+复合将是第三个跨，具有某个顶点 $z$。对此最自然的选择是 $g$ 沿 $f'$ 的拉回。记住，拉回是对象 $z$ 连同两个态射：
+\begin{align*}
+  h  & \Colon z \to x \\
+  h' & \Colon z \to y
+\end{align*}
+使得：
+\[g \circ h = f' \circ h'\]
+它在所有此类对象中是通用的。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/pullspan.png}
+\end{figure}
+
+\noindent
+现在，让我们专注于集合范畴上的跨。在这种情况下，拉回只是来自笛卡尔积 $x \times y$ 的对 $(p, q)$ 的集合，使得：
+\[g\ p = f'\ q\]
+两个共享相同端点的跨之间的态射定义为它们的顶点之间的态射 $h$，使得适当的三角形交换。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/morphspan.png}
+  \caption{$\cat{Span}$ 中的 2-胞腔。}
+\end{figure}
+
+\noindent
+总结一下，在双范畴 $\cat{Span}$ 中：0-胞腔是集合，1-胞腔是跨，2-胞腔是跨态射。恒等 1-胞腔是一个退化的跨，其中所有三个对象都相同，两个态射都是恒等。
+
+我们之前见过另一个双范畴的例子：\hyperref[ends-and-coends]{Profunctor} 的双范畴 $\cat{Prof}$，其中 0-胞腔是范畴，1-胞腔是 Profunctor，2-胞腔是自然变换。Profunctor 的复合由余端给出。
+
+\section{单子}
+
+到现在为止，你应该非常熟悉单子作为自函子范畴中的幺半群的定义。让我们用新的理解重新审视这个定义，即自函子范畴只是双范畴 $\Cat$ 中自 1-胞腔的一个小 Hom 范畴。我们知道它是一个幺半范畴：张量积来自自函子的复合。幺半群被定义为幺半范畴中的一个对象——在这里它将是一个自函子 $T$——连同两个态射。自函子之间的态射是自然变换。一个态射将幺半单位——恒等自函子——映射到 $T$：
+\[\eta \Colon I \to T\]
+第二个态射将 $T \otimes T$ 的张量积映射到 $T$。张量积由自函子复合给出，所以我们得到：
+\[\mu \Colon T \circ T \to T\]
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/monad.png}
+\end{figure}
+
+\noindent
+我们认出这些是定义单子的两个操作（在 Haskell 中它们被称为 \code{return} 和 \code{join}），并且我们知道幺半群法则变成了单子法则。
+
+现在让我们从这个定义中删除所有关于自函子的提及。我们从一个双范畴 $\cat{C}$ 开始，并在其中选取一个 0-胞腔 $a$。正如我们之前看到的，Hom 范畴 $\cat{C}(a, a)$ 是一个幺半范畴。因此，我们可以通过选取一个 1-胞腔 $T$ 和两个 2-胞腔来定义 $\cat{C}(a, a)$ 中的幺半群：
+\begin{align*}
+  \eta & \Colon I \to T         \\
+  \mu  & \Colon T \circ T \to T
+\end{align*}
+满足幺半群法则。我们称\emph{这个}为单子。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/bimonad.png}
+\end{figure}
+
+\noindent
+这是一个仅使用 0-胞腔、1-胞腔和 2-胞腔的更通用的单子定义。当应用于双范畴 $\Cat$ 时，它简化为通常的单子。但让我们看看在其他双范畴中会发生什么。
+
+让我们在 $\cat{Span}$ 中构造一个单子。我们选取一个 0-胞腔，它是一个集合，出于很快就会清楚的原因，我将其称为 $\mathit{Ob}$。接下来，我们选取一个自 1-胞腔：从 $\mathit{Ob}$ 回到 $\mathit{Ob}$ 的跨。它在顶点有一个集合，我将其称为 $\mathit{Arr}$，配备两个函数：
+\begin{align*}
+  \mathit{dom} & \Colon \mathit{Arr} \to \mathit{Ob} \\
+  \mathit{cod} & \Colon \mathit{Arr} \to \mathit{Ob}
+\end{align*}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/spanmonad.png}
+\end{figure}
+
+\noindent
+让我们称集合 $\mathit{Arr}$ 的元素为“箭头”。如果我还告诉你称 $\mathit{Ob}$ 的元素为“对象”，你可能会得到这通向何处的暗示。两个函数 $\mathit{dom}$ 和 $\mathit{cod}$ 为“箭头”分配定义域和陪域。
+
+为了使我们的跨成为单子，我们需要两个 2-胞腔，$\eta$ 和 $\mu$。在这种情况下，幺半单位是从 $\mathit{Ob}$ 到 $\mathit{Ob}$ 的平凡跨，顶点在 $\mathit{Ob}$，具有两个恒等函数。2-胞腔 $\eta$ 是顶点 $\mathit{Ob}$ 和 $\mathit{Arr}$ 之间的函数。换句话说，$\eta$ 为每个“对象”分配一个“箭头”。$\cat{Span}$ 中的 2-胞腔必须满足交换条件——在这种情况下：
+\begin{align*}
+  \mathit{dom} & \circ \eta = \id \\
+  \mathit{cod} & \circ \eta = \id
+\end{align*}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/spanunit.png}
+\end{figure}
+
+\noindent
+在分量中，这变成：
+\[\mathit{dom}\ (\eta\ \mathit{ob}) = \mathit{ob} = \mathit{cod}\ (\eta\ \mathit{ob})\]
+其中 $\mathit{ob}$ 是 $\mathit{Ob}$ 中的一个“对象”。换句话说，$\eta$ 为每个“对象”分配一个“箭头”，其定义域和陪域是该“对象”。我们将这个特殊的“箭头”称为“恒等箭头”。
+
+第二个 2-胞腔 $\mu$ 作用于跨 $\mathit{Arr}$ 与自身的复合。复合定义为拉回，所以它的元素是来自 $\mathit{Arr}$ 的元素对——“箭头”对 $(a_1, a_2)$。拉回条件是：
+\[\mathit{cod}\ a_1 = \mathit{dom}\ a_2\]
+我们说 $a_1$ 和 $a_2$ 是“可复合的”，因为一个的定义域是另一个的陪域。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/spanmul.png}
+\end{figure}
+
+\noindent
+2-胞腔 $\mu$ 是一个将可复合“箭头”对 $(a_1, a_2)$ 映射到来自 $\mathit{Arr}$ 的单个“箭头” $a_3$ 的函数。换句话说，$\mu$ 定义了“箭头”的复合。
+
+很容易检查单子法则对应于箭头的恒等律和结合律。我们刚刚定义了一个范畴（请注意，是一个小范畴，其中对象和箭头构成集合）。
+
+所以，总而言之，范畴只是跨的双范畴中的一个单子。
+
+这个结果的惊人之处在于它将范畴与单子和幺半群等其他代数结构置于同等地位。成为一个范畴并没有什么特别的。它只是两个集合和四个函数。实际上我们甚至不需要单独的对象集，因为对象可以与恒等箭头标识（它们是一一对应的）。所以它真的只是一个集合和几个函数。考虑到范畴论在所有数学中扮演的关键角色，这是一个非常令人谦卑的认识。
+
+\section{挑战}
+
+\begin{enumerate}
+  \tightlist
+  \item
+        推导定义为双范畴中自 1-胞腔复合的张量积的单位律和结合律。
+  \item
+        检查 $\cat{Span}$ 中单子的单子法则对应于结果范畴中的恒等律和结合律。
+  \item
+        证明 $\cat{Prof}$ 中的单子是一个对象恒等函子。
+  \item
+        $\cat{Span}$ 中单子的单子代数是什么？
+\end{enumerate}
+
+\section{参考书目}
+\begin{enumerate}
+  \tightlist
+  \item
+        \urlref{https://graphicallinearalgebra.net/2017/04/16/a-monoid-is-a-category-a-category-is-a-monad-a-monad-is-a-monoid/}{Paweł Sobociński 的博客}。
+\end{enumerate}

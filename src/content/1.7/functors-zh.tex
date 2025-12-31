@@ -1,0 +1,380 @@
+% !TEX root = ../../ctfp-print-zh.tex
+
+\lettrine[lhang=0.17]{冒}{着听起来像}坏掉的唱片的风险，我要这样说函子：函子是一个非常简单但强大的想法。范畴论充满了那些简单但强大的想法。函子是范畴之间的映射。给定两个范畴 $\cat{C}$ 和 $\cat{D}$，函子 $F$ 将 $\cat{C}$ 中的对象映射到 $\cat{D}$ 中的对象——它是对象上的函数。如果 $a$ 是 $\cat{C}$ 中的对象，我们将它在 $\cat{D}$ 中的像写为 $F a$（没有括号）。但范畴不仅仅是对象——它是对象和连接它们的态射。函子也映射态射——它是态射上的函数。但它不会随意映射态射——它保留连接。所以如果 $\cat{C}$ 中的态射 $f$ 连接对象 $a$ 到对象 $b$，
+\[f \Colon a \to b\]
+$f$ 在 $\cat{D}$ 中的像 $F f$ 将连接 $a$ 的像到 $b$ 的像：
+\[F f \Colon F a \to F b\]
+
+（这是数学和 Haskell 符号的混合，希望现在能讲得通。当将函子应用于对象或态射时，我不会使用括号。）
+
+\begin{figure}[H]
+  \centering\includegraphics[width=0.3\textwidth]{images/functor.jpg}
+\end{figure}
+
+\noindent
+如你所见，函子保留了范畴的结构：在一个范畴中连接的东西在另一个范畴中也会连接。但范畴的结构还有更多内容：还有态射的组合。如果 $h$ 是 $f$ 和 $g$ 的组合：
+\[h = g \circ f\]
+我们希望它在 $F$ 下的像是 $f$ 和 $g$ 的像的组合：
+\[F h = F g \circ F f\]
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/functorcompos.jpg}
+\end{figure}
+
+\noindent
+最后，我们希望 $\cat{C}$ 中的所有恒等态射都映射到 $\cat{D}$ 中的恒等态射：
+\[F \idarrow[a] = \idarrow[F a]\]
+
+\noindent
+这里，$\idarrow[a]$ 是对象 $a$ 处的恒等，$\idarrow[F a]$ 是 $F a$ 处的恒等。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/functorid.jpg}
+\end{figure}
+
+\noindent
+注意，这些条件使函子比常规函数更具限制性。函子必须保留范畴的结构。如果你把范畴想象成由态射网络连接在一起的对象集合，那么函子不允许在这个织物中引入任何撕裂。它可以将对象粉碎在一起，它可以将多个态射粘合成一个，但它永远不能把东西拆开。这种无撕裂约束类似于你可能从微积分中知道的连续性条件。在这个意义上，函子是“连续的”（尽管存在更严格的函子连续性概念）。就像函数一样，函子既可以进行折叠也可以进行嵌入。当源范畴比目标范畴小得多时，嵌入方面更为突出。在极端情况下，源可以是平凡的单对象范畴——具有一个对象和一个态射（恒等）的范畴。从单对象范畴到任何其他范畴的函子只是在该范畴中选择一个对象。这完全类似于从单元素集选择目标集中元素的态射的属性。最大折叠函子称为常数函子 $\Delta_c$。它将源范畴中的每个对象映射到目标范畴中的一个选定对象 $c$。它还将源范畴中的每个态射映射到恒等态射 $\idarrow[c]$。它就像一个黑洞，将所有东西压缩成一个奇点。当我们讨论极限和余极限时，我们会看到更多关于这个函子的内容。
+
+\section{编程中的函子}
+
+让我们脚踏实地，谈谈编程。我们有类型和函数的范畴。我们可以讨论将这个范畴映射到其自身的函子——这样的函子称为自函子（endofunctor）。那么类型范畴中的自函子是什么？首先，它将类型映射到类型。我们已经见过这种映射的例子，也许没有意识到它们就是那样。我说的是由其他类型参数化的类型的定义。让我们看几个例子。
+
+\subsection{Maybe 函子}
+
+\code{Maybe} 的定义是从类型 \code{a} 到类型 \code{Maybe a} 的映射：
+
+\src{snippet01}
+这里有一个重要的微妙之处：\code{Maybe} 本身不是类型，它是一个\emph{类型构造器}。你必须给它一个类型参数，比如 \code{Int} 或 \code{Bool}，才能把它变成一个类型。没有任何参数的 \code{Maybe} 代表类型上的函数。但是我们可以把 \code{Maybe} 变成一个函子吗？（从现在开始，当我在编程的上下文中谈论函子时，我几乎总是指自函子。）函子不仅是对象（这里是类型）的映射，也是态射（这里是函数）的映射。对于任何从 \code{a} 到 \code{b} 的函数：
+
+\src{snippet02}
+我们想产生一个从 \code{Maybe a} 到 \code{Maybe b} 的函数。为了定义这样一个函数，我们将有两种情况要考虑，对应于 \code{Maybe} 的两个构造器。\code{Nothing} 的情况很简单：我们只返回 \code{Nothing}。如果参数是 \code{Just}，我们将把函数 \code{f} 应用于其内容。所以 \code{f} 在 \code{Maybe} 下的像是函数：
+
+\src{snippet03}
+（顺便说一句，在 Haskell 中你可以在变量名中使用撇号，这在像这样的情况下非常方便。）在 Haskell 中，我们将函子的态射映射部分实现为一个名为 \code{fmap} 的高阶函数。在 \code{Maybe} 的情况下，它具有以下签名：
+
+\src{snippet04}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{images/functormaybe.jpg}
+\end{figure}
+
+\noindent
+我们常说 \code{fmap} \emph{提升}（lift）了一个函数。被提升的函数作用于 \code{Maybe} 值。像往常一样，由于柯里化，这个签名可以用两种方式解释：作为一个参数的函数——它本身是一个函数 \code{(a -> b)}——返回一个函数 \code{(Maybe a -> Maybe b)}；或者作为两个参数的函数返回 \code{Maybe b}：
+
+\src{snippet05}
+基于我们之前的讨论，这是我们如何为 \code{Maybe} 实现 \code{fmap}：
+
+\src{snippet06}
+为了证明类型构造器 \code{Maybe} 与函数 \code{fmap} 一起构成一个函子，我们必须证明 \code{fmap} 保留恒等和组合。这些被称为“函子定律”，但它们只是确保范畴结构的保留。
+
+\subsection{等式推理}
+
+为了证明函子定律，我将使用\newterm{等式推理}（equational reasoning），这是 Haskell 中常见的证明技术。它利用了 Haskell 函数定义为等式这一事实：左边等于右边。你总是可以用一个替换另一个，可能会重命名变量以避免名称冲突。把这看作是内联函数，或者反过来，将表达式重构为函数。让我们以恒等函数为例：
+
+\src{snippet07}
+例如，如果你在某个表达式中看到 \code{id y}，你可以用 \code{y} 替换它（内联）。此外，如果你看到 \code{id} 应用于表达式，比如 \code{id (y + 2)}，你可以用表达式本身 \code{(y + 2)} 替换它。这种替换是双向的：你可以用 \code{id e} 替换任何表达式 \code{e}（重构）。如果函数是通过模式匹配定义的，你可以独立使用每个子定义。例如，给定上述 \code{fmap} 的定义，你可以用 \code{Nothing} 替换 \code{fmap f Nothing}，或者反过来。让我们看看这在实践中是如何工作的。让我们从恒等的保留开始：
+
+\src{snippet08}
+有两种情况要考虑：\code{Nothing} 和 \code{Just}。这是第一种情况（我使用 Haskell 伪代码将左边转换为右边）：
+
+\begin{snip}{haskell}
+  fmap id Nothing
+= { fmap 的定义 }
+  Nothing
+= { id 的定义 }
+  id Nothing
+\end{snip}
+注意，在最后一步中，我反向使用了 \code{id} 的定义。我用 \code{id\ Nothing} 替换了表达式 \code{Nothing}。在实践中，你通过“两头烧蜡烛”来进行这样的证明，直到你在中间遇到相同的表达式——这里是 \code{Nothing}。第二种情况也很容易：
+
+\begin{snip}{haskell}
+  fmap id (Just x)
+= { fmap 的定义 }
+  Just (id x)
+= { id 的定义 }
+  Just x
+= { id 的定义 }
+  id (Just x)
+\end{snip}
+现在，让我们证明 \code{fmap} 保留组合：
+
+\src{snippet09}
+首先是 \code{Nothing} 的情况：
+
+\begin{snip}{haskell}
+  fmap (g . f) Nothing
+= { fmap 的定义 }
+  Nothing
+= { fmap 的定义 }
+  fmap g Nothing
+= { fmap 的定义 }
+  fmap g (fmap f Nothing)
+\end{snip}
+然后是 \code{Just} 的情况：
+
+\begin{snip}{haskell}
+  fmap (g . f) (Just x)
+= { fmap 的定义 }
+  Just ((g . f) x)
+= { 组合的定义 }
+  Just (g (f x))
+= { fmap 的定义 }
+  fmap g (Just (f x))
+= { fmap 的定义 }
+  fmap g (fmap f (Just x))
+= { 组合的定义 }
+  (fmap g . fmap f) (Just x)
+\end{snip}
+值得强调的是，等式推理不适用于具有副作用的 C++ 风格“函数”。考虑这段代码：
+
+\begin{snip}{cpp}
+int square(int x) {
+    return x * x;
+}
+
+int counter() {
+    static int c = 0;
+    return c++;
+}
+
+double y = square(counter());
+\end{snip}
+使用等式推理，你将能够内联 \code{square} 以获得：
+
+\begin{snip}{cpp}
+double y = counter() * counter();
+\end{snip}
+这绝对不是一个有效的转换，它不会产生相同的结果。尽管如此，如果你将 \code{square} 实现为宏，C++ 编译器将尝试使用等式推理，结果是灾难性的。
+
+\subsection{可选}
+
+函子很容易在 Haskell 中表达，但它们可以在任何支持泛型编程和高阶函数的语言中定义。让我们考虑 \code{Maybe} 的 C++ 模拟，模板类型 \code{optional}。这是实现的草图（实际实现要复杂得多，处理参数传递的各种方式，具有复制语义，以及 C++ 特有的资源管理问题）：
+
+\begin{snip}{cpp}
+template<class T>
+class optional {
+    bool _isValid; // 标签
+    T _v;
+public:
+    optional()    : _isValid(false) {}        // Nothing
+    optional(T x) : _isValid(true) , _v(x) {} // Just
+    bool isValid() const { return _isValid; }
+    T val() const { return _v; } };
+\end{snip}
+这个模板提供了函子定义的一部分：类型的映射。它将任何类型 \code{T} 映射到新类型 \code{optional<T>}。让我们定义它在函数上的作用：
+
+\begin{snip}{cpp}
+template<class A, class B>
+std::function<optional<B>(optional<A>)>
+fmap(std::function<B(A)> f) {
+    return [f](optional<A> opt) {
+        if (!opt.isValid())
+            return optional<B>{};
+        else
+            return optional<B>{ f(opt.val()) };
+    };
+}
+\end{snip}
+这是一个高阶函数，接受一个函数作为参数并返回一个函数。这是它的非柯里化版本：
+
+\begin{snip}{cpp}
+template<class A, class B>
+optional<B> fmap(std::function<B(A)> f, optional<A> opt) {
+    if (!opt.isValid())
+        return optional<B>{};
+    else
+        return optional<B>{ f(opt.val()) };
+}
+\end{snip}
+还有一个选项是将 \code{fmap} 设为 \code{optional} 的模板方法。这种选择的尴尬使得在 C++ 中抽象函子模式成为一个问题。函子应该是一个继承的接口吗（不幸的是，你不能有模板虚函数）？它应该是一个柯里化还是非柯里化的自由模板函数？C++ 编译器能正确推断缺失的类型吗，还是应该显式指定它们？考虑输入函数 \code{f} 接受 \code{int} 到 \code{bool} 的情况。编译器将如何弄清楚 \code{g} 的类型：
+
+\begin{snip}{cpp}
+auto g = fmap(f);
+\end{snip}
+特别是如果将来有多个函子重载 \code{fmap}？（我们很快会看到更多函子。）
+
+\subsection{类型类}
+
+那么 Haskell 如何处理抽象函子呢？它使用类型类（typeclass）机制。类型类定义了一族支持公共接口的类型。例如，支持相等的对象类定义如下：
+
+\src{snippet10}
+这个定义指出，如果类型 \code{a} 支持运算符 \code{(==)}，该运算符接受两个类型为 \code{a} 的参数并返回 \code{Bool}，则类型 \code{a} 属于 \code{Eq} 类。如果你想告诉 Haskell 特定类型是 \code{Eq}，你必须声明它是该类的\newterm{实例}（instance）并提供 \code{(==)} 的实现。例如，给定 2D \code{Point}（两个 \code{Float} 的积类型）的定义：
+
+\src{snippet11}
+你可以定义点的相等性：
+
+\src{snippet12}
+在这里，我在两个模式 \code{(Pt x y)} 和 \code{(Pt x' y')} 之间的中缀位置使用了运算符 \code{(==)}（我正在定义的那个）。函数体跟在单个等号后面。一旦 \code{Point} 被声明为 \code{Eq} 的实例，你就可以直接比较点的相等性。注意，与 C++ 或 Java 不同，你在定义 \code{Point} 时不必指定 \code{Eq} 类（或接口）——你可以在以后的客户端代码中这样做。类型类也是 Haskell 重载函数（和运算符）的唯一机制。我们需要它来为不同的函子重载 \code{fmap}。不过有一个复杂之处：函子不是定义为类型，而是定义为类型的映射，即类型构造器。我们需要一个类型类，它不是类型族，就像 \code{Eq} 的情况一样，而是类型构造器族。幸运的是，Haskell 类型类既适用于类型构造器，也适用于类型。所以这是 \code{Functor} 类的定义：
+
+\src{snippet13}
+它规定如果存在具有指定类型签名的函数 \code{fmap}，则 \code{f} 是 \code{Functor}。小写 \code{f} 是类型变量，类似于类型变量 \code{a} 和 \code{b}。然而，编译器能够通过查看其用法推断出它代表类型构造器而不是类型：作用于其他类型，如 \code{f a} 和 \code{f b}。因此，当声明 \code{Functor} 的实例时，你必须给它一个类型构造器，就像 \code{Maybe} 的情况一样：
+
+\src{snippet14}
+顺便说一句，\code{Functor} 类以及许多简单数据类型（包括 \code{Maybe}）的实例定义都是标准 Prelude 库的一部分。
+
+\subsection{C++ 中的函子}
+
+我们可以在 C++ 中尝试相同的方法吗？类型构造器对应于模板类，如 \code{optional}，所以类比之下，我们将用\newterm{模板模板参数} \code{F} 参数化 \code{fmap}。这是它的语法：
+
+\begin{snip}{cpp}
+template<template<class> F, class A, class B>
+F<B> fmap(std::function<B(A)>, F<A>);
+\end{snip}
+我们希望能够为不同的函子特化这个模板。不幸的是，C++ 中禁止对模板函数进行偏特化。你不能写：
+
+\begin{snip}{cpp}
+template<class A, class B>
+optional<B> fmap<optional>(std::function<B(A)> f, optional<A> opt)
+\end{snip}
+相反，我们不得不退回到函数重载，这把我们带回了非柯里化 \code{fmap} 的原始定义：
+
+\begin{snip}{cpp}
+template<class A, class B>
+optional<B> fmap(std::function<B(A)> f, optional<A> opt) {
+    if (!opt.isValid())
+        return optional<B>{};
+    else
+        return optional<B>{ f(opt.val()) };
+}
+\end{snip}
+这个定义有效，但这只是因为 \code{fmap} 的第二个参数选择了重载。它完全忽略了 \code{fmap} 的更通用定义。
+
+\subsection{列表函子}
+
+为了获得关于函子在编程中作用的一些直觉，我们需要看更多的例子。任何由另一种类型参数化的类型都是函子的候选者。泛型容器由它们存储的元素的类型参数化，所以让我们看一个非常简单的容器，列表：
+
+\src{snippet15}
+我们有类型构造器 \code{List}，它是从任何类型 \code{a} 到类型 \code{List a} 的映射。为了证明 \code{List} 是一个函子，我们必须定义函数的提升：给定一个函数 \code{a -> b}，定义一个函数 \code{List a -> List b}：
+
+\src{snippet16}
+作用于 \code{List a} 的函数必须考虑对应于两个列表构造器的两种情况。\code{Nil} 情况是微不足道的——只返回 \code{Nil}——你不能对空列表做太多事情。\code{Cons} 情况有点棘手，因为它涉及递归。所以让我们退后一步，考虑我们试图做什么。我们有一个 \code{a} 的列表，一个将 \code{a} 变为 \code{b} 的函数 \code{f}，我们想生成一个 \code{b} 的列表。显而易见的事情是使用 \code{f} 将列表的每个元素从 \code{a} 变为 \code{b}。鉴于（非空）列表被定义为头和尾的 \code{Cons}，我们在实践中如何做到这一点？我们将 \code{f} 应用于头，并将提升的（\code{fmap}ped）\code{f} 应用于尾。这是一个递归定义，因为我们用提升的 \code{f} 定义提升的 \code{f}：
+
+\src{snippet17}
+注意，在右边，\code{fmap f} 应用于比我们正在为其定义的列表更短的列表——它应用于它的尾部。我们向越来越短的列表递归，所以我们注定最终会到达空列表，或 \code{Nil}。但正如我们之前决定的，作用于 \code{Nil} 的 \code{fmap f} 返回 \code{Nil}，从而终止递归。为了得到最终结果，我们使用 \code{Cons} 构造器将新头 \code{(f x)} 与新尾 \code{(fmap f t)} 结合起来。把所有这些放在一起，这是列表函子的实例声明：
+
+\src{snippet18}
+如果你对 C++ 更熟悉，考虑 \code{std::vector} 的情况，它可以被认为是最通用的 C++ 容器。\code{std::vector} 的 \code{fmap} 实现只是 \code{std::transform} 的一层薄封装：
+
+\begin{snip}{cpp}
+template<class A, class B>
+std::vector<B> fmap(std::function<B(A)> f, std::vector<A> v) {
+    std::vector<B> w;
+    std::transform( std::begin(v)
+                  , std::end(v)
+                  , std::back_inserter(w)
+                  , f);
+    return w;
+}
+\end{snip}
+我们可以使用它，例如，对一系列数字的元素进行平方：
+
+\begin{snip}{cpp}
+std::vector<int> v{ 1, 2, 3, 4 };
+auto w = fmap([](int i) { return i*i; }, v);
+std::copy( std::begin(w)
+         , std::end(w)
+         , std::ostream_iterator(std::cout, ", "));
+\end{snip}
+大多数 C++ 容器都是函子，因为它们实现了可以传递给 \code{std::transform} 的迭代器，后者是 \code{fmap} 的更原始的表亲。不幸的是，函子的简单性在迭代器和临时变量的通常混乱下丢失了（见上面的 \code{fmap} 实现）。我很高兴地说，新提议的 C++ 范围（range）库使范围的函子性质更加明显。
+
+\subsection{读者函子}
+
+现在你可能已经建立了一些直觉——例如，函子是某种容器——让我向你展示一个乍一看非常不同的例子。考虑类型 \code{a} 到返回 \code{a} 的函数类型的映射。我们还没有深入讨论函数类型——完整的范畴处理即将到来——但作为程序员，我们对这些有一些了解。在 Haskell 中，函数类型是使用箭头类型构造器 \code{(->)} 构造的，它接受两种类型：参数类型和结果类型。你已经见过它的中缀形式，\code{a -> b}，但当加括号时，它同样可以以前缀形式使用：
+
+\src{snippet19}
+就像常规函数一样，多个参数的类型函数可以部分应用。所以当我们只向箭头提供一个类型参数时，它仍然期望另一个。这就是为什么：
+
+\src{snippet20}
+是一个类型构造器。它需要再一个类型 \code{b} 来产生完整的类型 \code{a -> b}。照原样，它定义了由 \code{a} 参数化的整个类型构造器族。让我们看看这是否也是一族函子。处理两个类型参数可能会有点混乱，所以让我们做一些重命名。让我们称参数类型为 \code{r}，结果类型为 \code{a}，这与我们之前的函子定义一致。所以我们的类型构造器接受任何类型 \code{a} 并将其映射到类型 \code{r -> a}。为了证明它是一个函子，我们要将函数 \code{a -> b} 提升为接受 \code{r -> a} 并返回 \code{r -> b} 的函数。这些是使用类型构造器 \code{(->) r} 分别作用于 \code{a} 和 \code{b} 形成的类型。这是应用于这种情况的 \code{fmap} 的类型签名：
+
+\src{snippet21}
+我们必须解决以下难题：给定一个函数 \code{f :: a -> b} 和一个函数 \code{g :: r -> a}，创建一个函数 \code{r -> b}。只有一种方法可以组合这两个函数，结果正是我们需要的。所以这是我们的 \code{fmap} 的实现：
+
+\src{snippet22}
+它就是管用！如果你喜欢简洁的符号，这个定义可以通过注意组合可以重写为前缀形式来进一步简化：
+
+\src{snippet23}
+并且可以省略参数以产生两个函数的直接相等：
+
+\src{snippet24}
+类型构造器 \code{(->) r} 与上述 \code{fmap} 实现的这种组合称为读者函子（reader functor）。
+
+\section{作为容器的函子}
+
+我们已经看到了一些编程语言中定义通用容器的函子例子，或者至少是包含某种它们被参数化的类型的值的对象。读者函子似乎是一个异常值，因为我们不认为函数是数据。但我们已经看到纯函数可以被记忆化，函数执行可以转化为查表。表是数据。反之，由于 Haskell 的惰性，传统的容器，如列表，实际上可以实现为函数。例如，考虑自然数的无限列表，它可以紧凑地定义为：
+
+\src{snippet25}
+在第一行中，一对方括号是 Haskell 的内置列表类型构造器。在第二行中，方括号用于创建列表字面量。显然，像这样的无限列表不能存储在内存中。编译器将其实现为按需生成 \code{Integer} 的函数。Haskell 有效地模糊了数据和代码之间的区别。列表可以被视为函数，函数可以被视为将参数映射到结果的表。如果函数的定义域是有限的且不太大，后者甚至可以是实用的。然而，将 \code{strlen} 实现为查表是不切实际的，因为有无限多不同的字符串。作为程序员，我们不喜欢无穷大，但在范畴论中，你学会了把无穷大当早餐吃。无论是所有字符串的集合还是宇宙过去、现在和未来的所有可能状态的集合——我们都能处理！所以我喜欢把函子对象（由自函子生成的类型的对象）看作包含它被参数化的类型的一个或多个值，即使这些值实际上并不存在于那里。函子的一个例子是 C++ \code{std::future}，它可能在某个时候包含一个值，但不保证它会；如果你想访问它，你可能会阻塞等待另一个线程完成执行。另一个例子是 Haskell \code{IO} 对象，它可能包含用户输入，或者显示在监视器上的“Hello World!”的我们宇宙的未来版本。根据这种解释，函子对象是可能包含它被参数化的类型的一个或多个值的东西。或者它可能包含生成这些值的配方。我们根本不关心能否访问这些值——这完全是可选的，并且超出了函子的范围。我们感兴趣的只是能够使用函数操作这些值。如果可以访问这些值，那么我们应该能够看到这种操作的结果。如果不能，那么我们只关心操作正确组合，并且使用恒等函数的操作不改变任何东西。只是为了向你展示我们是多么不关心能否访问函子对象内部的值，这是一个完全忽略其参数 \code{a} 的类型构造器：
+
+\src{snippet26}
+\code{Const} 类型构造器接受两种类型，\code{c} 和 \code{a}。就像我们对箭头构造器所做的那样，我们将部分应用它来创建一个函子。数据构造器（也称为 \code{Const}）只接受一个类型为 \code{c} 的值。它不依赖于 \code{a}。这个类型构造器的 \code{fmap} 类型是：
+
+\src{snippet27}
+因为函子忽略了它的类型参数，\code{fmap} 的实现可以自由地忽略它的函数参数——函数没有东西可以作用：
+
+\src{snippet28}
+这在 C++ 中可能会更清楚一点（我从没想过我会说出这些话！），那里类型参数（编译时）和值（运行时）之间有更强的区别：
+
+\begin{snip}{cpp}
+template<class C, class A>
+struct Const {
+    Const(C v) : _v(v) {}
+    C _v;
+};
+\end{snip}
+\code{fmap} 的 C++ 实现也忽略了函数参数，并且本质上重新转换 \code{Const} 参数而不改变其值：
+
+\begin{snip}{cpp}
+template<class C, class A, class B>
+Const<C, B> fmap(std::function<B(A)> f, Const<C, A> c) {
+    return Const<C, B>{c._v};
+}
+\end{snip}
+尽管它很奇怪，但 \code{Const} 函子在许多构造中起着重要作用。在范畴论中，它是我之前提到的 $\Delta_c$ 函子的特例——黑洞的自函子情况。我们将来会看到更多关于它的内容。
+
+\section{函子组合}
+
+不难说服自己，范畴之间的函子可以组合，就像集合之间的函数可以组合一样。两个函子的组合，当作用于对象时，只是它们各自对象映射的组合；当作用于态射时也是如此。跳过两个函子后，恒等态射最终成为恒等态射，态射的组合最终成为态射的组合。这真的没什么大不了的。特别是，很容易组合自函子。还记得函数 \code{maybeTail} 吗？我将使用 Haskell 内置的列表实现重写它：
+
+\src{snippet29}
+（我们过去称为 \code{Nil} 的空列表构造器被替换为空方括号对 \code{{[}{]}}。\code{Cons} 构造器被替换为中缀运算符 \code{:}（冒号）。）\code{maybeTail} 的结果是一个类型的，该类型是两个函子 \code{Maybe} 和 \code{{[}{]}} 作用于 \code{a} 的组合。这些函子中的每一个都配备了自己的 \code{fmap} 版本，但是如果我们想将某个函数 \code{f} 应用于复合的内容：一个整数的 \code{Maybe} 列表呢？我们必须突破两层函子。我们可以使用 \code{fmap} 突破外部的 \code{Maybe}。但我们不能直接把 \code{f} 送进 \code{Maybe}，因为 \code{f} 不适用于列表。我们必须发送 \code{(fmap f)} 来操作内部列表。例如，让我们看看如何对整数的 \code{Maybe} 列表的元素进行平方：
+
+\src{snippet30}
+编译器在分析类型后会发现，对于外部 \code{fmap}，它应该使用 \code{Maybe} 实例的实现，而对于内部 \code{fmap}，使用列表函子实现。上面的代码可以重写为：
+
+\src{snippet31}
+这可能不是立即显而易见的。但请记住，\code{fmap} 可以被视为只有一个参数的函数：
+
+\src{snippet32}
+在我们的例子中，\code{(fmap . fmap)} 中的第二个 \code{fmap} 接受：
+
+\src{snippet33}
+作为它的参数，并返回一个类型的函数：
+
+\src{snippet34}
+然后第一个 \code{fmap} 接受该函数并返回一个函数：
+
+\src{snippet35}
+最后，该函数应用于 \code{mis}。所以两个函子的组合是一个函子，其 \code{fmap} 是相应 \code{fmap} 的组合。回到范畴论：很明显，函子组合是结合的（对象的映射是结合的，态射的映射是结合的）。并且每个范畴中也有一个平凡的恒等函子：它将每个对象映射到自身，将每个态射映射到自身。所以函子具有与某个范畴中的态射相同的所有属性。但这会是什么范畴呢？它必须是一个对象是范畴、态射是函子的范畴。这是一个范畴的范畴。但是\emph{所有}范畴的范畴必须包括它自己，我们会陷入使所有集合的集合成为不可能的同一种悖论。然而，有一个所有\emph{小}范畴的范畴，称为 $\Cat$（它是大的，所以它不能是它自己的成员）。小范畴是对象构成集合的范畴，而不是比集合更大的东西。请注意，在范畴论中，即使是无限不可数集也被认为是“小”的。我想提这些事情是因为我发现我们可以在许多抽象层次上识别出相同的结构重复出现，这非常令人惊奇。我们稍后会看到函子也构成范畴。
+
+\section{挑战}
+
+\begin{enumerate}
+  \tightlist
+  \item
+        我们可以通过定义：
+
+        \begin{snip}{haskell}
+fmap _ _ = Nothing
+\end{snip}
+
+        来将 \code{Maybe} 类型构造器变成一个函子吗？它忽略了它的两个参数。（提示：检查函子定律。）
+  \item
+        证明读者函子的函子定律。提示：这真的很简单。
+  \item
+        在你第二喜欢的语言（第一当然是 Haskell）中实现读者函子。
+  \item
+        证明列表函子的函子定律。假设定律对于你应用它的列表的尾部部分是成立的（换句话说，使用\emph{归纳法}）。
+\end{enumerate}

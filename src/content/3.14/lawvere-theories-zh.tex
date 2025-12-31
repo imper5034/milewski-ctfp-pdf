@@ -1,0 +1,295 @@
+% !TEX root = ../../ctfp-print.tex
+
+\lettrine[lhang=0.17]{如}{今，如果不}提到单子，就无法谈论函数式编程。但是存在另一个平行宇宙，在那里，Eugenio Moggi 偶然将注意力转向了 Lawvere 理论而不是单子。让我们探索那个宇宙。
+
+\section{泛代数}
+
+有许多方法可以在不同的抽象层次上描述代数。我们试图找到一种通用的语言来描述像幺半群、群或环这样的东西。在最简单的层面上，所有这些构造都定义了集合元素上的\emph{运算}，加上这些运算必须满足的一些\emph{法则}。例如，幺半群可以根据满足结合律的二元运算来定义。我们还有一个单位元和单位律。但是只要有一点想象力，我们就可以将单位元变成零元运算——一种不接受参数并返回集合中特殊元素的运算。如果我们想谈论群，我们添加一个一元运算符，它接受一个元素并返回它的逆元。还有相应的左逆律和右逆律与之配合。环定义了两个二元运算符加上更多的法则。等等。
+
+大图景是，代数由一组针对各种 $n$ 值的 $n$ 元运算和一组等式恒等式定义。这些恒等式都是全称量化的。结合律方程必须对三个元素的所有可能组合都满足，依此类推。
+
+顺便说一句，这排除了域，原因很简单，零（加法单位元）没有乘法逆元。域的逆律不能被全称量化。
+
+如果我们用态射替换运算（函数），泛代数的这个定义可以扩展到 $\Set$ 以外的范畴。我们选择一个对象 $a$（称为泛型对象）而不是集合。一元运算只是 $a$ 的自同态。但是其他元数（\newterm{元数}是给定运算的参数数量）呢？二元运算（元数 2）可以定义为从积 $a\times{}a$ 回到 $a$ 的态射。一般的 $n$ 元运算是从 $a$ 的 $n$ 次幂到 $a$ 的态射：
+\[\alpha_n \Colon a^n \to a\]
+零元运算是从终对象（$a$ 的零次幂）出发的态射。所以为了定义任何代数，我们所需要的只是一个范畴，其对象是一个特殊对象 $a$ 的幂。具体的代数被编码在这个范畴的 Hom 集中。简而言之，这就是 Lawvere 理论。
+
+Lawvere 理论的推导经过许多步骤，所以这是路线图：
+
+\begin{enumerate}
+  \tightlist
+  \item
+        有限集范畴 $\cat{FinSet}$。
+  \item
+        它的骨架 $\cat{F}$。
+  \item
+        它的对偶 $\Fop$。
+  \item
+        Lawvere 理论 $\cat{L}$：范畴 $\cat{Law}$ 中的一个对象。
+  \item
+        Lawvere 范畴的模型 $M$：范畴 $\cat{Mod}(\cat{L}, \Set)$ 中的一个对象。
+\end{enumerate}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/lawvere1.png}
+\end{figure}
+
+\section{Lawvere 理论}
+
+所有 Lawvere 理论都有一个共同的骨干。Lawvere 理论中的所有对象都是仅使用积（实际上只是幂）从一个对象生成的。但是我们如何在一般范畴中定义这些积呢？事实证明，我们可以使用来自更简单范畴的映射来定义积。实际上，这个更简单的范畴可能定义余积而不是积，我们将使用一个\emph{逆变}函子将它们嵌入到我们的目标范畴中。逆变函子将余积变成积，将注入变成投影。
+
+Lawvere 范畴骨干的自然选择是有限集范畴 $\cat{FinSet}$。它包含空集 $\varnothing$、单元素集 $1$、双元素集 $2$ 等等。这个范畴中的所有对象都可以使用余积从单元素集生成（将空集视为零元余积的特例）。例如，双元素集是两个单元素集的和，$2 = 1 + 1$，如 Haskell 中所表达的：
+
+\src{snippet01}
+然而，尽管认为只有一个空集是很自然的，但可能有很多不同的单元素集。特别是，集合 $1 + \varnothing$ 不同于集合 $\varnothing + 1$，也不同于 $1$——即使它们都是同构的。集合范畴中的余积不是结合的。我们可以通过构建一个识别所有同构集合的范畴来补救这种情况。这样的范畴被称为\newterm{骨架}。换句话说，任何 Lawvere 理论的骨干都是 $\cat{FinSet}$ 的骨架 $\cat{F}$。这个范畴中的对象可以用对应于 $\cat{FinSet}$ 中元素计数的自然数（包括零）来标识。余积扮演加法的角色。$\cat{F}$ 中的态射对应于有限集之间的函数。例如，存在从 $\varnothing$ 到 $n$ 的唯一态射（空集是始对象），没有从 $n$ 到 $\varnothing$ 的态射（除了 $\varnothing \to \varnothing$），从 $1$ 到 $n$ 有 $n$ 个态射（注入），从 $n$ 到 $1$ 有一个态射，依此类推。在这里，$n$ 表示 $\cat{F}$ 中对应于 $\cat{FinSet}$ 中所有已通过同构识别的 $n$ 元素集的对象。
+
+使用范畴 $\cat{F}$，我们可以形式化地将 \newterm{Lawvere 理论}定义为一个范畴 $\cat{L}$，它配备了一个特殊的函子：
+\[I_{\cat{L}} \Colon \Fop \to \cat{L}\]
+这个函子必须是对象上的双射，并且它必须保持有限积（$\Fop$ 中的积与 $\cat{F}$ 中的余积相同）：
+\[I_{\cat{L}} (m\times{}n) = I_{\cat{L}} m\times{}I_{\cat{L}} n\]
+你有时候可能会看到这个函子被描述为对象上的恒等，这意味着 $\cat{F}$ 和 $\cat{L}$ 中的对象是相同的。因此，我们将对它们使用相同的名称——我们将用自然数表示它们。请记住，$\cat{F}$ 中的对象与集合不同（它们是同构集合的类）。
+
+$\cat{L}$ 中的 Hom 集通常比 $\Fop$ 中的更丰富。它们可能包含除对应于 $\cat{FinSet}$ 中函数的态射之外的态射（后者有时称为\newterm{基本积运算}）。Lawvere 理论的等式法则被编码在这些态射中。
+
+关键的观察是，$\cat{F}$ 中的单元素集 $1$ 被映射到 $\cat{L}$ 中我们也称为 $1$ 的某个对象，并且 $\cat{L}$ 中的所有其他对象自动是这个对象的幂。例如，$\cat{F}$ 中的双元素集 $2$ 是余积 $1 + 1$，所以它必须映射到 $\cat{L}$ 中的积 $1 \times 1$（或 $1^2$）。在这个意义上，范畴 $\cat{F}$ 的行为就像 $\cat{L}$ 的对数。
+
+在 $\cat{L}$ 中的态射中，我们有那些由函子 $I_{\cat{L}}$ 从 $\cat{F}$ 转移过来的态射。它们在 $\cat{L}$ 中起结构作用。特别是余积注入 $i_k$ 变成积投影 $p_k$。一个有用的直觉是想象投影：
+\[p_k \Colon 1^n \to 1\]
+作为 $n$ 个变量的函数的原型，它忽略除第 $k$ 个变量以外的所有变量。相反，$\cat{F}$ 中的常数态射 $n \to 1$ 变成 $\cat{L}$ 中的对角态射 $1 \to 1^n$。它们对应于变量的复制。
+
+$\cat{L}$ 中有趣的态射是那些定义除投影以外的 $n$ 元运算的态射。正是这些态射区分了一个 Lawvere 理论与另一个。这些是定义代数的乘法、加法、单位元的选择等等。但是为了使 $\cat{L}$ 成为一个完整的范畴，我们还需要复合运算 $n \to m$（或等价地，$1^n \to 1^m$）。由于范畴的简单结构，它们结果是类型为 $n \to 1$ 的更简单态射的积。这是返回积的函数是函数的积这一陈述的推广；正如我们之前看到的，Hom 函子是连续的。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.8\textwidth]{images/lawvere1.png}
+  \caption{Lawvere 理论 $\cat{L}$ 基于 $\Fop$，它从中继承了定义积的“无聊”态射。它添加了描述 $n$ 元运算的“有趣”态射（虚线箭头）。}
+\end{figure}
+
+Lawvere 理论构成一个范畴 $\cat{Law}$，其中的态射是保持有限积并与函子 $I$ 交换的函子。给定两个这样的理论 $(\cat{L}, I_{\cat{L}})$ 和 $(\cat{L'}, I'_{\cat{L'}})$，它们之间的态射是一个函子 $F \Colon \cat{L} \to \cat{L'}$，使得：
+\begin{gather*}
+  F (m \times n) = F m \times F n \\
+  F \circ I_{\cat{L}} = I'_{\cat{L'}}
+\end{gather*}
+Lawvere 理论之间的态射封装了一个理论在另一个理论内部解释的想法。例如，如果我们忽略逆元，群乘法可以解释为幺半群乘法。
+
+Lawvere 范畴的最简单平凡例子是 $\Fop$ 本身（对应于 $I_{\cat{L}}$ 选择恒等函子）。这个没有运算或法则的 Lawvere 理论恰好是 $\cat{Law}$ 中的始对象。
+
+在这一点上，展示一个非平凡的 Lawvere 理论例子会非常有帮助，但是如果不先理解什么是模型，就很难解释它。
+
+\section{Lawvere 理论的模型}
+
+理解 Lawvere 理论的关键是认识到这样一个理论概括了许多共享相同结构的单个代数。例如，幺半群的 Lawvere 理论描述了成为幺半群的本质。它必须对所有幺半群都有效。特定的幺半群成为这种理论的一个模型。模型被定义为从 Lawvere 理论 $\cat{L}$ 到集合范畴 $\Set$ 的函子。（存在使用其他范畴作为模型的 Lawvere 理论的推广，但在这里我只关注 $\Set$。）由于 $\cat{L}$ 的结构严重依赖于积，我们要求这样的函子保持有限积。因此，$\cat{L}$ 的模型，也称为 Lawvere 理论 $\cat{L}$ 上的代数，由函子定义：
+\begin{gather*}
+  M \Colon \cat{L} \to \Set \\
+  M (a \times b) \cong M a \times M b
+\end{gather*}
+注意，我们只要求模型\emph{在同构意义下}保持积。这非常重要，因为严格保持积会消除大多数有趣的理论。
+
+模型保持积意味着 $M$ 在 $\Set$ 中的像是通过集合 $M 1$（来自 $\cat{L}$ 的对象 $1$ 的像）的幂生成的集合序列。让我们称这个集合为 $a$。（这个集合有时被称为\emph{排序}，这种代数被称为\newterm{单排序}。存在 Lawvere 理论到多排序代数的推广。）特别是，来自 $\cat{L}$ 的二元运算被映射到函数：
+\[a \times a \to a\]
+与任何函子一样，$\cat{L}$ 中的多个态射可能会坍缩为 $\Set$ 中的同一个函数。
+
+顺便说一句，所有法则都是全称量化等式这一事实意味着每个 Lawvere 理论都有一个平凡模型：一个将所有对象映射到单元素集，并将所有态射映射到其上的恒等函数的常数函子。
+
+$\cat{L}$ 中形式为 $m \to n$ 的一般态射被映射到函数：
+\[a^m \to a^n\]
+如果我们有两个不同的模型 $M$ 和 $N$，它们之间的自然变换是由 $n$ 索引的函数族：
+\[\mu_n \Colon M n \to N n\]
+或等价地：
+\[\mu_n \Colon a^n \to b^n\]
+其中 $b = N 1$。
+
+注意，自然性条件保证了 $n$ 元运算的保持：
+\[N f \circ \mu_n = \mu_1 \circ M f\]
+其中 $f \Colon n \to 1$ 是 $\cat{L}$ 中的 $n$ 元运算。
+
+定义模型的函子构成一个模型范畴 $\cat{Mod}(\cat{L}, \Set)$，以自然变换为态射。
+
+考虑平凡 Lawvere 范畴 $\Fop$ 的一个模型。这样的模型完全由其在 $1$ 处的值 $M 1$ 决定。由于 $M 1$ 可以是任何集合，因此这些模型的数量与 $\Set$ 中的集合数量一样多。此外，$\cat{Mod}(\Fop, \Set)$ 中的每个态射（函子 $M$ 和 $N$ 之间的自然变换）都由其在 $1$ 处的分量唯一确定。相反，每个函数 $M 1 \to N 1$ 诱导两个模型 $M$ 和 $N$ 之间的自然变换。因此 $\cat{Mod}(\Fop, \Set)$ 等价于 $\Set$。
+
+\section{幺半群理论}
+
+Lawvere 理论的最简单非平凡例子描述了幺半群的结构。它是一个单一的理论，提炼了所有可能幺半群的结构，在这个意义上，这个理论的模型跨越了整个幺半群范畴 $\cat{Mon}$。我们已经看到了一个\hyperref[free-monoids]{通用构造}，它表明每个幺半群都可以通过识别态射子集从适当的自由幺半群获得。所以单个自由幺半群已经概括了很多幺半群。然而，有无限多个自由幺半群。幺半群的 Lawvere 理论 $\cat{L}_{\cat{Mon}}$ 将所有这些结合在一个优雅的构造中。
+
+每个幺半群必须有一个单位元，所以我们在 $\cat{L}_{\cat{Mon}}$ 中必须有一个从 $0$ 到 $1$ 的特殊态射 $\eta$。注意，在 $\cat{F}$ 中不可能有相应的态射。这样的态射将沿相反方向，从 $1$ 到 $0$，在 $\cat{FinSet}$ 中，这将是一个从单元素集到空集的函数。不存在这样的函数。
+
+接下来，考虑态射 $2 \to 1$，$\cat{L}_{\cat{Mon}}(2, 1)$ 的成员，它必须包含所有二元运算的原型。当在 $\cat{Mod}(\cat{L}_{\cat{Mon}}, \Set)$ 中构造模型时，这些态射将被映射到从笛卡尔积 $M 1 \times M 1$ 到 $M 1$ 的函数。换句话说，两个参数的函数。
+
+问题是：仅使用幺半运算符可以实现多少个两个参数的函数。让我们称这两个参数为 $a$ 和 $b$。有一个函数忽略两个参数并返回幺半单位元。然后有两个投影分别返回 $a$ 和 $b$。接下来是返回 $ab$、$ba$、$aa$、$bb$、$aab$ 等等的函数……实际上，这样的两个参数的函数数量与具有生成元 $a$ 和 $b$ 的自由幺半群中的元素数量一样多。注意 $\cat{L}_{\cat{Mon}}(2, 1)$ 必须包含所有这些态射，因为其中一个模型是自由幺半群。在自由幺半群中，它们对应于不同的函数。其他模型可能会将 $\cat{L}_{\cat{Mon}}(2, 1)$ 中的多个态射坍缩为单个函数，但自由幺半群不会。
+
+如果我们用 $n^*$ 表示具有 $n$ 个生成元的自由幺半群，我们可以将 Hom 集 $\cat{L}(2, 1)$ 与幺半群范畴 $\cat{Mon}$ 中的 Hom 集 $\cat{Mon}(1^*, 2^*)$ 标识起来。一般来说，我们选取 $\cat{L}_{\cat{Mon}}(m, n)$ 为 $\cat{Mon}(n^*, m^*)$。换句话说，范畴 $\cat{L}_{\cat{Mon}}$ 是自由幺半群范畴的对偶。
+
+幺半群 Lawvere 理论的\emph{模型}范畴 $\cat{Mod}(\cat{L}_{\cat{Mon}}, \Set)$ 等价于所有幺半群的范畴 $\cat{Mon}$。
+
+\section{Lawvere 理论与单子}
+
+你可能还记得，代数理论可以使用单子来描述——特别是\hyperref[algebras-for-monads]{单子代数}。那么 Lawvere 理论和单子之间存在联系也就不足为奇了。
+
+首先，让我们看看 Lawvere 理论如何诱导单子。它是通过遗忘函子和自由函子之间的\hyperref[free-forgetful-adjunctions]{伴随}来实现的。遗忘函子 $U$ 为每个模型分配一个集合。这个集合通过在 $\cat{L}$ 中的对象 $1$ 处评估来自 $\cat{Mod}(\cat{L}, \Set)$ 的函子 $M$ 给出。
+
+推导 $U$ 的另一种方法是利用 $\Fop$ 是 $\cat{Law}$ 中的始对象这一事实。这意味着，对于任何 Lawvere 理论 $\cat{L}$，存在唯一的函子 $\Fop \to \cat{L}$。这个函子诱导模型上的相反函子（因为模型是\emph{从}理论到集合的函子）：
+\[\cat{Mod}(\cat{L}, \Set) \to \cat{Mod}(\Fop, \Set)\]
+但是，正如我们讨论过的，$\Fop$ 的模型范畴等价于 $\Set$，所以我们得到遗忘函子：
+\[U \Colon \cat{Mod}(\cat{L}, \Set) \to \Set\]
+可以证明，如此定义的 $U$ 总是有一个左伴随，即自由函子 $F$。
+
+这对于有限集很容易看出。自由函子 $F$ 产生自由代数。自由代数是 $\cat{Mod}(\cat{L}, \Set)$ 中的一个特定模型，它由有限生成元集 $n$ 生成。我们可以将 $F$ 实现为可表示函子：
+\[\cat{L}(n, -) \Colon \cat{L} \to \Set\]
+为了证明它确实是自由的，我们所要做的就是证明它是遗忘函子的左伴随：
+\[\cat{Mod}(\cat{L}, \Set)(\cat{L}(n, -), M) \cong \Set(n, U(M))\]
+让我们简化右边：
+\[\Set(n, U(M)) \cong \Set(n, M 1) \cong (M 1)^n \cong M n\]
+（我使用了这样一个事实：态射集同构于指数，在这种情况下，它只是迭代积。）伴随是米田引理的结果：
+\[[\cat{L}, \Set](\cat{L}(n, -), M) \cong M n\]
+遗忘函子和自由函子一起在 $\Set$ 上定义了一个\hyperref[monads-categorically]{单子} $T = U \circ F$。因此，每个 Lawvere 理论都会生成一个单子。
+
+事实证明，\hyperref[algebras-for-monads]{这个单子的代数}范畴等价于模型范畴。
+
+你可能还记得，单子代数定义了评估使用单子形成的表达式的方法。Lawvere 理论定义了可用于生成表达式的 $n$ 元运算。模型提供了评估这些表达式的方法。
+
+不过，单子和 Lawvere 理论之间的联系并不是双向的。只有有限元单子才能导致 Lawvere 理论。有限元单子基于有限元函子。$\Set$ 上的有限元函子完全由其在有限集上的作用决定。它在任意集合 $a$ 上的作用可以使用以下余端来评估：
+\[F a = \int^n a^n \times (F n)\]
+由于余端概括了余积或和，这个公式是幂级数展开的推广。或者我们可以使用函子是广义容器的直觉。在这种情况下，$a$ 的有限元容器可以描述为形状和内容的和。在这里，$F n$ 是存储 $n$ 个元素的形状集，内容是元素的 $n$ 元组，本身是 $a^n$ 的元素。例如，列表（作为函子）是有限元的，每个元数有一个形状。树每个元数有更多形状，依此类推。
+
+首先，所有从 Lawvere 理论生成的单子都是有限元的，它们可以表示为余端：
+\[T_{\cat{L}} a = \int^n a^n \times \cat{L}(n, 1)\]
+相反，给定 $\Set$ 上的任何有限元单子 $T$，我们可以构造一个 Lawvere 理论。我们首先为 $T$ 构造一个 Kleisli 范畴。你可能还记得，Kleisli 范畴中从 $a$ 到 $b$ 的态射由基础范畴中的态射给出：
+\[a \to T b\]
+当限制为有限集时，这变成：
+\[m \to T n\]
+与这个 Kleisli 范畴对偶的范畴 $\cat{Kl}^\mathit{op}_{T}$，限制为有限集，就是所讨论的 Lawvere 理论。特别是，描述 $\cat{L}$ 中 $n$ 元运算的 Hom 集 $\cat{L}(n, 1)$ 由 Hom 集 $\cat{Kl}_{T}(1, n)$ 给出。
+
+事实证明，我们在编程中遇到的大多数单子都是有限元的，除了明显的例外——延读单子。可以将 Lawvere 理论的概念扩展到有限元运算之外。
+
+\section{作为余端的单子}
+
+让我们更详细地探讨余端公式。
+\[T_{\cat{L}} a = \int^n a^n \times \cat{L}(n, 1)\]
+首先，这个余端是在 $\cat{F}$ 中的 Profunctor $P$ 上取的，定义为：
+\[P n m = a^n \times \cat{L}(m, 1)\]
+这个 Profunctor 在第一个参数 $n$ 上是逆变的。考虑它如何提升态射。$\cat{FinSet}$ 中的态射是有限集的映射 $f \Colon m \to n$。这样的映射描述了从 $n$ 元素集中选择 $m$ 个元素（允许重复）。它可以提升为 $a$ 的幂的映射，即（注意方向）：
+\[a^n \to a^m\]
+提升只是从 $n$ 个元素的元组 $(a_1, a_2, \ldots{}, a_n)$ 中选择 $m$ 个元素（可能重复）。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/liftpower.png}
+\end{figure}
+
+\noindent
+例如，让我们取 $f_k \Colon 1 \to n$——从 $n$ 元素集中选择第 $k$ 个元素。它提升为一个函数，该函数接受 $a$ 的元素的 $n$ 元组并返回第 $k$ 个元素。
+
+或者让我们取 $f \Colon m \to 1$——一个将所有 $m$ 个元素映射到一个的常数函数。它的提升是一个函数，它接受 $a$ 的单个元素并将其复制 $m$ 次：
+\[\lambda{}x \to (\underbrace{x, x, \ldots{}, x}_{m})\]
+你可能会注意到，所讨论的 Profunctor 在第二个参数上是协变的并不是显而易见的。Hom 函子 $\cat{L}(m, 1)$ 实际上在 $m$ 上是逆变的。然而，我们不是在范畴 $\cat{L}$ 中取余端，而是在范畴 $\cat{F}$ 中。余端变量 $n$ 遍历有限集（或其骨架）。范畴 $\cat{L}$ 包含 $\cat{F}$ 的对偶，所以 $\cat{F}$ 中的态射 $m \to n$ 是 $\cat{L}$ 中 $\cat{L}(n, m)$ 的成员（嵌入由函子 $I_{\cat{L}}$ 给出）。
+
+让我们检查 $\cat{L}(m, 1)$ 作为从 $\cat{F}$ 到 $\Set$ 的函子的函子性。我们想提升一个函数 $f \Colon m \to n$，所以我们的目标是实现一个从 $\cat{L}(m, 1)$ 到 $\cat{L}(n, 1)$ 的函数。对应于函数 $f$，在 $\cat{L}$ 中有一个从 $n$ 到 $m$ 的态射（注意方向）。将此态射与 $\cat{L}(m, 1)$ 预复合给我们 $\cat{L}(n, 1)$ 的一个子集。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}[column sep=large]
+    \cat{L}(m, 1) \arrow[r] & \cat{L}(n, 1)\\
+    {}^m \bullet \arrow[r, "f"'] & \bullet^n
+  \end{tikzcd}
+\end{figure}
+
+\noindent
+注意，通过提升函数 $1 \to n$，我们可以从 $\cat{L}(1, 1)$ 到 $\cat{L}(n, 1)$。我们稍后将使用这一事实。
+
+逆变函子 $a^n$ 和协变函子 $\cat{L}(m, 1)$ 的积是一个 Profunctor $\Fop \times \cat{F} \to \Set$。记住，余端可以定义为 Profunctor 所有对角成员的余积（不交并），其中一些元素被识别。识别对应于余楔条件。
+
+在这里，余端开始于集合 $a^n \times \cat{L}(n, 1)$ 在所有 $n$ 上的不交并。识别可以通过将\hyperref[ends-and-coends]{余端表示为余均衡器}来生成。我们从非对角项 $a^n \times \cat{L}(m, 1)$ 开始。为了到达对角线，我们可以将态射 $f \Colon m \to n$ 应用于积的第一个或第二个分量。然后识别这两个结果。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}
+    & a^n \times \cat{L}(m, 1)
+    \arrow[dl, "\langle f {,} \id \rangle"']
+    \arrow[dr, "\langle \id {,} f \rangle"]
+    & \\
+    a^m \times \cat{L}(m, 1)
+    & \scalebox{2.5}[1]{\sim}
+    & a^n \times \cat{L}(n, 1) \\
+    & f \Colon m \to n &
+  \end{tikzcd}
+\end{figure}
+
+\noindent
+我之前已经展示过，$f \Colon 1 \to n$ 的提升导致这两个变换：
+\[a^n \to a\]
+和：
+\[\cat{L}(1, 1) \to \cat{L}(n, 1)\]
+因此，从 $a^n \times \cat{L}(1, 1)$ 开始，我们可以到达：
+\[a \times \cat{L}(1, 1)\]
+当我们提升 $\langle f, \id \rangle$ 时，以及：
+\[a^n \times \cat{L}(n, 1)\]
+当我们提升 $\langle \id, f \rangle$ 时。然而，这并不意味着 $a^n \times \cat{L}(n, 1)$ 的所有元素都可以与 $a \times \cat{L}(1, 1)$ 识别。这是因为并非 $\cat{L}(n, 1)$ 的所有元素都可以从 $\cat{L}(1, 1)$ 到达。记住，我们只能提升来自 $\cat{F}$ 的态射。$\cat{L}$ 中的非平凡 $n$ 元运算不能通过提升态射 $f \Colon 1 \to n$ 来构造。
+
+换句话说，我们只能识别余端公式中那些 $\cat{L}(n, 1)$ 可以通过应用基本态射从 $\cat{L}(1, 1)$ 到达的加数。它们都等价于 $a \times \cat{L}(1, 1)$。基本态射是 $\cat{F}$ 中态射的像。
+
+让我们看看这在 Lawvere 理论的最简单情况 $\Fop$ 本身中是如何工作的。在这样的理论中，每个 $\cat{L}(n, 1)$ 都可以从 $\cat{L}(1, 1)$ 到达。这是因为 $\cat{L}(1, 1)$ 是一个仅包含恒等态射的单元素集，而 $\cat{L}(n, 1)$ 仅包含对应于 $\cat{F}$ 中注入 $1 \to n$ 的态射，这些\emph{是}基本态射。因此，余积中的所有加数都是等价的，我们得到：
+\[T a = a \times \cat{L}(1, 1) = a\]
+这是恒等单子。
+
+\section{副作用的 Lawvere 理论}
+
+由于单子和 Lawvere 理论之间存在如此紧密的联系，很自然地会问 Lawvere 理论是否可以用作编程中单子的替代品。单子的主要问题是它们不能很好地组合。没有构建单子变换器的通用配方。Lawvere 理论在这方面有优势：它们可以使用余积和张量积进行组合。另一方面，只有有限元单子才能轻松转换为 Lawvere 理论。这里的异常值是延读单子。该领域正在进行研究（见参考书目）。
+
+为了让你体验如何使用 Lawvere 理论来描述副作用，我将讨论传统上使用 \code{Maybe} 单子实现的异常的简单情况。
+
+\code{Maybe} 单子由具有单个零元运算 $0 \to 1$ 的 Lawvere 理论生成。该理论的模型是一个将 $1$ 映射到某个集合 $a$，并将零元运算映射到函数的函子：
+
+\src{snippet02}
+我们可以使用余端公式恢复 \code{Maybe} 单子。让我们考虑添加零元运算对 Hom 集 $\cat{L}(n, 1)$ 有什么影响。除了在 $\cat{L}(0, 1)$ 中创建一个新元素（这在 $\Fop$ 中不存在）之外，它还在 $\cat{L}(n, 1)$ 中添加了新态射。这些是将类型为 $n \to 0$ 的态射与我们的 $0 \to 1$ 复合的结果。
+这些贡献在余端公式中都与 $a^0 \times \cat{L}(0, 1)$ 识别，因为它们可以从：
+\[a^n \times \cat{L}(0, 1)\]
+通过以两种不同方式提升 $0 \to n$ 获得。
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}
+    & a^n \times \cat{L}(0, 1)
+    \arrow[dl, "\langle f {,} \id \rangle"']
+    \arrow[dr, "\langle \id {,} f \rangle"]
+    & \\
+    a^0 \times \cat{L}(0, 1)
+    & \scalebox{2.5}[1]{\sim}
+    & a^n \times \cat{L}(n, 1) \\
+    & f \Colon 0 \to n &
+  \end{tikzcd}
+\end{figure}
+
+\noindent
+余端简化为：
+\[T_{\cat{L}} a = a^0 + a^1\]
+或者，使用 Haskell 符号：
+
+\src{snippet03}
+这等价于：
+
+\src{snippet04}
+注意，这个 Lawvere 理论只支持抛出异常，不支持处理异常。
+
+\section{挑战}
+
+\begin{enumerate}
+  \tightlist
+  \item
+        枚举 $\cat{F}$（$\cat{FinSet}$ 的骨架）中 $2$ 和 $3$ 之间的所有态射。
+  \item
+        证明幺半群 Lawvere 理论的模型范畴等价于列表单子的单子代数范畴。
+  \item
+        幺半群的 Lawvere 理论生成列表单子。证明其二元运算可以使用相应的 Kleisli 箭头生成。
+  \item
+        $\cat{FinSet}$ 是 $\Set$ 的子范畴，并且有一个将其嵌入 $\Set$ 的函子。$\Set$ 上的任何函子都可以限制为 $\cat{FinSet}$。证明有限元函子是其自身限制的左 Kan 扩展。
+\end{enumerate}
+
+\section{进一步阅读}
+\begin{enumerate}
+  \tightlist
+  \item
+        \urlref{http://www.tac.mta.ca/tac/reprints/articles/5/tr5.pdf}{Functorial Semantics of Algebraic Theories}, F. William Lawvere
+  \item
+        \urlref{http://homepages.inf.ed.ac.uk/gdp/publications/Comp_Eff_Monads.pdf}{Notions of computation determine monads}, Gordon Plotkin and John Power
+\end{enumerate}

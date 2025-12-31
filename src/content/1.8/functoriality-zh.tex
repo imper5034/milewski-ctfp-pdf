@@ -1,0 +1,357 @@
+% !TEX root = ../../ctfp-print-zh.tex
+
+\lettrine[lhang=0.17]{既}{然你知道了}什么是函子，并且已经看了一些例子，让我们看看如何从较小的函子构建较大的函子。特别是，看看哪些类型构造器（对应于范畴中对象之间的映射）可以扩展为函子（包括态射之间的映射）是很有趣的。
+
+\section{双函子}
+
+由于函子是 $\Cat$（范畴的范畴）中的态射，许多关于态射——特别是函数——的直觉也适用于函子。例如，就像你可以有两个参数的函数一样，你可以有两个参数的函子，或者叫\newterm{双函子}（bifunctor）。在对象上，双函子将每一对对象（一个来自范畴 $\cat{C}$，一个来自范畴 $\cat{D}$）映射到范畴 $\cat{E}$ 中的一个对象。注意，这只是说它是从范畴的\newterm{笛卡尔积} $\cat{C}\times{}\cat{D}$ 到 $\cat{E}$ 的映射。
+
+\begin{figure}[H]
+  \centering\includegraphics[width=0.3\textwidth]{images/bifunctor.jpg}
+\end{figure}
+
+\noindent
+这非常直截了当。但是函子性意味着双函子也必须映射态射。不过这一次，它必须将一对态射（一个来自 $\cat{C}$，一个来自 $\cat{D}$）映射到 $\cat{E}$ 中的一个态射。
+
+同样，一对态射只是积范畴 $\cat{C}\times{}\cat{D}$ 中的单个态射。我们将范畴笛卡尔积中的态射定义为一对态射，它从一对对象到另一对对象。这些态射对可以以明显的方式组合：
+\[(f, g) \circ (f', g') = (f \circ f', g \circ g')\]
+组合是结合的，并且它有一个恒等——一对恒等态射 $(\id, \id)$。所以范畴的笛卡尔积确实是一个范畴。
+
+考虑双函子的一种更简单的方法是将它们视为每个参数上的函子。因此，与其将函子定律——结合性和恒等保留——从函子转化为双函子，不如分别为每个参数检查它们就足够了。然而，一般来说，单独的函子性不足以证明联合函子性。联合函子性失效的范畴称为\newterm{前幺半}（premonoidal）范畴。
+
+让我们在 Haskell 中定义一个双函子。在这种情况下，所有三个范畴都是相同的：Haskell 类型的范畴。双函子是一个接受两个类型参数的类型构造器。这是直接取自库 \code{Control.Bifunctor} 的 \code{Bifunctor} 类型类的定义：
+
+\src{snippet01}
+
+\begin{figure}[H]
+  \centering\includegraphics[width=0.3\textwidth]{images/bimap.jpg}
+  \caption{bimap}
+\end{figure}
+
+类型变量 \code{f} 代表双函子。你可以看到在所有类型签名中，它总是应用于两个类型参数。第一个类型签名定义了 \code{bimap}：一次映射两个函数。结果是一个提升的函数 \code{(f a b -> f c d)}，作用于由双函子的类型构造器生成的类型。\code{bimap} 有一个基于 \code{first} 和 \code{second} 的默认实现。（如前所述，这并不总是有效，因为这两个映射可能不可交换，即 \code{first g . second h} 可能与 \code{second h . first g} 不同。）
+
+
+\noindent
+另外两个类型签名，\code{first} 和 \code{second}，是分别见证 \code{f} 在第一个和第二个参数上的函子性的两个 \code{fmap}。
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=0.65\textwidth]{images/first.jpg} % first figure itself
+    \caption{first}
+  \end{minipage}\hfill
+  \begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/second.jpg} % second figure itself
+    \caption{second}
+  \end{minipage}
+\end{figure}
+
+\noindent
+类型类定义根据 \code{bimap} 为它们两者提供了默认实现。
+
+当声明 \code{Bifunctor} 的实例时，你可以选择实现 \code{bimap} 并接受 \code{first} 和 \code{second} 的默认值，或者实现 \code{first} 和 \code{second} 并接受 \code{bimap} 的默认值（当然，你可以实现所有这三个，但这取决于你确保它们以这种方式相互关联）。
+
+\section{积和余积双函子}
+
+双函子的一个重要例子是范畴积——由\hyperref[products-and-coproducts]{泛构造}定义的两个对象的积。如果任何一对对象都存在积，则从这些对象到积的映射是双函子的。这在一般情况下是正确的，在 Haskell 中尤其如此。这是配对构造器——最简单的积类型——的 \code{Bifunctor} 实例：
+
+\src{snippet02}[b]
+没有太多选择：\code{bimap} 只是将第一个函数应用于第一个分量，将第二个函数应用于配对的第二个分量。给定类型，代码几乎是自己写出来的：
+
+\src{snippet03}
+这里双函子的作用是制造类型的配对，例如：
+
+\begin{snip}{haskell}
+(,) a b = (a, b)
+\end{snip}
+根据对偶性，余积，如果它为范畴中的每一对对象定义，也是一个双函子。在 Haskell 中，这以 \code{Either} 类型构造器作为 \code{Bifunctor} 的实例为例：
+
+\src{snippet04}[b]
+这段代码也是自己写出来的。
+
+现在，还记得我们讨论幺半范畴的时候吗？幺半范畴定义了一个作用于对象的二元运算符，以及一个单位对象。我提到 $\Set$ 关于笛卡尔积是一个幺半范畴，以单元素集为单位元。它关于不交并也是一个幺半范畴，以空集为单位元。我没有提到的是，幺半范畴的要求之一是二元运算符必须是双函子。这是一个非常重要的要求——我们希望幺半积与范畴的结构兼容，而范畴的结构是由态射定义的。我们现在离幺半范畴的完整定义又近了一步（在到达那里之前，我们还需要了解自然性）。
+
+\section{函子性代数数据类型}
+
+我们已经看到了几个参数化数据类型的例子，它们结果是函子——我们能够为它们定义 \code{fmap}。复杂的数据类型是由更简单的数据类型构成的。特别是，代数数据类型（\acronym{ADT}）是使用和与积创建的。我们刚刚看到和与积是函子性的。我们也知道函子可以组合。所以如果我们能证明 \acronym{ADT} 的基本构建块是函子性的，我们就会知道参数化 \acronym{ADT} 也是函子性的。
+
+那么参数化代数数据类型的构建块是什么？首先，有些项不依赖于函子的类型参数，比如 \code{Maybe} 中的 \code{Nothing}，或 \code{List} 中的 \code{Nil}。它们等价于 \code{Const} 函子。记住，\code{Const} 函子忽略它的类型参数（实际上是\emph{第二个}类型参数，这是我们感兴趣的那个，第一个保持不变）。
+
+然后有些元素只是封装了类型参数本身，比如 \code{Maybe} 中的 \code{Just}。它们等价于恒等函子。我之前提到过恒等函子，作为 \emph{Cat} 中的恒等态射，但没有给出它在 Haskell 中的定义。它是这样的：
+
+\src{snippet05}
+
+\src{snippet06}
+你可以把 \code{Identity} 想象成最简单的容器，它总是只存储一个类型为 \code{a} 的（不可变）值。
+
+代数数据结构中的其他所有东西都是使用积和和从这两个原语构造的。
+
+有了这个新知识，让我们重新审视 \code{Maybe} 类型构造器：
+
+\src{snippet07}
+它是两种类型的和，我们现在知道和是函子性的。第一部分，\code{Nothing} 可以表示为作用于 \code{a} 的 \code{Const ()}（\code{Const} 的第一个类型参数设置为单元——稍后我们将看到 \code{Const} 的更有趣用法）。第二部分只是恒等函子的不同名称。我们可以将 \code{Maybe} 定义为（在同构意义下）：
+
+\src{snippet08}
+所以 \code{Maybe} 是双函子 \code{Either} 与两个函子 \code{Const ()} 和 \code{Identity} 的组合。（\code{Const} 实际上是一个双函子，但在这里我们总是部分应用它。）
+
+我们已经看到函子的组合是函子——我们可以很容易地让自己相信双函子也是如此。我们需要弄清楚的是双函子与两个函子的组合如何在态射上工作。给定两个态射，我们只需用一个函子提升一个，用另一个函子提升另一个。然后我们用双函子提升得到的提升态射对。
+
+我们可以在 Haskell 中表达这种组合。让我们定义一个数据类型，它由一个双函子 \code{bf}（它是一个类型变量，是一个接受两个类型作为参数的类型构造器）、两个函子 \code{fu} 和 \code{gu}（各接受一个类型变量的类型构造器）以及两个常规类型 \code{a} 和 \code{b} 参数化。我们将 \code{fu} 应用于 \code{a}，将 \code{gu} 应用于 \code{b}，然后将 \code{bf} 应用于得到的两个类型：
+
+\src{snippet09}
+这是对象或类型上的组合。注意在 Haskell 中我们如何将类型构造器应用于类型，就像我们将函数应用于参数一样。语法是一样的。
+
+如果你有点迷失，试着将 \code{BiComp} 应用于 \code{Either}、\code{Const ()}、\code{Identity}、\code{a} 和 \code{b}，按此顺序。你将恢复我们的 \code{Maybe b} 的基本版本（\code{a} 被忽略）。
+
+新数据类型 \code{BiComp} 在 \code{a} 和 \code{b} 上是双函子，但前提是 \code{bf} 本身是 \code{Bifunctor} 并且 \code{fu} 和 \code{gu} 是 \code{Functor}。编译器必须知道 \code{bf} 将有 \code{bimap} 的定义可用，并且 \code{fu} 和 \code{gu} 有 \code{fmap} 的定义。在 Haskell 中，这表示为实例声明中的前置条件：一组类约束，后跟双箭头：
+
+\src{snippet10}[b]
+\code{BiComp} 的 \code{bimap} 实现是根据 \code{bf} 的 \code{bimap} 以及 \code{fu} 和 \code{gu} 的两个 \code{fmap} 给出的。每当使用 \code{BiComp} 时，编译器会自动推断所有类型并选择正确的重载函数。
+
+\code{bimap} 定义中的 \code{x} 具有类型：
+
+\src{snippet11}
+这相当拗口。外部 \code{bimap} 突破外部 \code{bf} 层，两个 \code{fmap} 分别挖掘 \code{fu} 和 \code{gu} 下面。如果 \code{f1} 和 \code{f2} 的类型是：
+
+\src{snippet12}
+那么最终结果的类型是 \code{bf (fu a') (gu b')}：
+
+\src{snippet13}[b]
+如果你喜欢拼图游戏，这种类型操作可以提供数小时的娱乐。
+
+所以事实证明，我们不必证明 \code{Maybe} 是一个函子——这个事实源于它作为两个函子原语之和的构造方式。
+
+敏锐的读者可能会问这个问题：如果代数数据类型的 \code{Functor} 实例的推导如此机械，难道不能由编译器自动执行吗？确实，它可以，而且确实如此。你需要通过在源文件顶部包含这一行来启用特定的 Haskell 扩展：
+
+\begin{snip}{haskell}
+{-# LANGUAGE DeriveFunctor #-}
+\end{snip}
+然后将 \code{deriving Functor} 添加到你的数据结构中：
+
+\begin{snip}{haskell}
+data Maybe a = Nothing | Just a deriving Functor
+\end{snip}
+相应的 \code{fmap} 将为你实现。
+
+代数数据结构的规律性使得不仅可以推导 \code{Functor} 的实例，还可以推导其他几个类型类的实例，包括我之前提到的 \code{Eq} 类型类。还有一个选项是教编译器推导你自己类型类的实例，但这有点高级。不过想法是一样的：你提供基本构建块以及和与积的行为，让编译器弄清楚其余部分。
+
+\section{C++ 中的函子}
+
+如果你是 C++ 程序员，在实现函子方面显然只能靠自己。但是，你应该能够识别 C++ 中的某些类型的代数数据结构。如果这样的数据结构被制成通用模板，你应该能够快速为其实现 \code{fmap}。
+
+让我们看一个树数据结构，我们在 Haskell 中将其定义为递归和类型：
+
+\src{snippet14}
+正如我之前提到的，在 C++ 中实现和类型的一种方法是通过类层次结构。在面向对象语言中，将 \code{fmap} 实现为基类 \code{Functor} 的虚函数然后在所有子类中覆盖它是很自然的。不幸的是，这是不可能的，因为 \code{fmap} 是一个模板，不仅由它作用的对象的类型（\code{this} 指针）参数化，还由应用于它的函数的返回类型参数化。虚函数在 C++ 中不能模板化。我们将把 \code{fmap} 实现为通用的自由函数，并将模式匹配替换为 \code{dynamic\_cast}。
+
+基类必须定义至少一个虚函数以支持动态转换，所以我们将析构函数设为虚函数（无论如何这都是个好主意）：
+
+\begin{snip}{cpp}
+template<class T>
+struct Tree {
+    virtual ~Tree() {}
+};
+\end{snip}
+\code{Leaf} 只是伪装的 \code{Identity} 函子：
+
+\begin{snip}{cpp}
+template<class T>
+struct Leaf : public Tree<T> {
+    T _label;
+    Leaf(T l) : _label(l) {}
+};
+\end{snip}
+\code{Node} 是积类型：
+
+\begin{snip}{cpp}
+template<class T>
+struct Node : public Tree<T> {
+    Tree<T> * _left;
+    Tree<T> * _right;
+    Node(Tree<T> * l, Tree<T> * r) : _left(l), _right(r) {}
+};
+\end{snip}
+在实现 \code{fmap} 时，我们利用 \code{Tree} 类型的动态分派。\code{Leaf} 情况应用 \code{Identity} 版本的 \code{fmap}，而 \code{Node} 情况被视为与两个 \code{Tree} 函子副本组合的双函子。作为 C++ 程序员，你可能不习惯用这些术语分析代码，但这是范畴思维的一个很好的练习。
+
+\begin{snip}{cpp}
+template<class A, class B>
+Tree<B> * fmap(std::function<B(A)> f, Tree<A> * t) {
+    Leaf<A> * pl = dynamic_cast <Leaf<A>*>(t);
+    if (pl)
+        return new Leaf<B>(f (pl->_label));
+    Node<A> * pn = dynamic_cast<Node<A>*>(t);
+    if (pn)
+        return new Node<B>( fmap<A>(f, pn->_left)
+                          , fmap<A>(f, pn->_right));
+    return nullptr;
+}
+\end{snip}
+为了简单起见，我决定忽略内存和资源管理问题，但在生产代码中，你可能会使用智能指针（唯一或共享，取决于你的策略）。
+
+将其与 \code{fmap} 的 Haskell 实现进行比较：
+
+\src{snippet15}
+这个实现也可以由编译器自动推导。
+
+\section{Writer 函子}
+
+我答应过我会回到我之前描述的 \hyperref[kleisli-categories]{Kleisli 范畴}。该范畴中的态射表示为返回 \code{Writer} 数据结构的“修饰”函数。
+
+\src{snippet16}
+我说过修饰与自函子有某种关系。确实，\code{Writer} 类型构造器在 \code{a} 上是函子性的。我们甚至不需要为它实现 \code{fmap}，因为它只是一个简单的积类型。
+
+但是 Kleisli 范畴和函子之间有什么关系——一般来说？Kleisli 范畴作为一个范畴，定义了组合和恒等。让我提醒你，组合由鱼运算符给出：
+
+\src{snippet17}
+恒等态射由名为 \code{return} 的函数给出：
+
+\src{snippet18}
+事实证明，如果你看这两个函数的类型足够长的时间（我是说，\emph{足够}长），你可以找到一种方法来组合它们以产生具有正确类型签名的函数来充当 \code{fmap}。像这样：
+
+\src{snippet19}
+在这里，鱼运算符组合了两个函数：一个是熟悉的 \code{id}，另一个是将 \code{return} 应用于用 \code{f} 作用于 lambda 参数的结果的 lambda。最难理解的部分可能是 \code{id} 的使用。鱼运算符的参数不应该是一个接受“正常”类型并返回修饰类型的函数吗？嗯，不完全是。没有人说 \code{a -> Writer b} 中的 \code{a} 必须是“正常”类型。它是一个类型变量，所以它可以是任何东西，特别是它可以是一个修饰类型，如 \code{Writer b}。
+
+所以 \code{id} 将接受 \code{Writer a} 并将其变成 \code{Writer a}。鱼运算符将钓出 \code{a} 的值并将其作为 \code{x} 传递给 lambda。在那里，\code{f} 将把它变成 \code{b}，\code{return} 将修饰它，使其成为 \code{Writer b}。把所有这些放在一起，我们最终得到一个接受 \code{Writer a} 并返回 \code{Writer b} 的函数，这正是 \code{fmap} 应该产生的。
+
+注意，这个论点非常普遍：你可以用任何类型构造器替换 \code{Writer}。只要它支持鱼运算符和 \code{return}，你也可以定义 \code{fmap}。所以 Kleisli 范畴中的修饰总是一个函子。（不过，并非每个函子都会产生 Kleisli 范畴。）
+
+你可能想知道我们刚刚定义的 \code{fmap} 是否与编译器使用 \code{deriving Functor} 为我们推导的 \code{fmap} 相同。有趣的是，它是。这是由于 Haskell 实现多态函数的方式。它被称为\newterm{参数多态}（parametric polymorphism），它是所谓的\newterm{免费定理}（theorems for free）的来源。其中一个定理说，如果对于给定的类型构造器有一个 \code{fmap} 的实现，并且它保留恒等，那么它必须是唯一的。
+
+\section{协变和逆变函子}
+
+既然我们已经回顾了 writer 函子，让我们回到 reader 函子。它基于部分应用的函数箭头类型构造器：
+
+\src{snippet20}
+我们可以将其重写为类型同义词：
+
+\src{snippet21}
+正如我们之前看到的，它的 \code{Functor} 实例读作：
+
+\src{snippet22}
+但就像配对类型构造器或 \code{Either} 类型构造器一样，函数类型构造器接受两个类型参数。配对和 \code{Either} 在两个参数上都是函子性的——它们是双函子。函数构造器也是双函子吗？
+
+让我们试着让它在第一个参数上是函子性的。我们将从一个类型同义词开始——它就像 \code{Reader} 但参数翻转了：
+
+\src{snippet23}
+这一次我们固定返回类型 \code{r}，并改变参数类型 \code{a}。让我们看看我们是否可以以某种方式匹配类型以实现 \code{fmap}，它将具有以下类型签名：
+
+\src{snippet24}
+只有两个分别接受 \code{a} 并返回 \code{b} 和 \code{r} 的函数，根本没有办法构建一个接受 \code{b} 并返回 \code{r} 的函数！如果我们能以某种方式反转第一个函数，使其接受 \code{b} 并返回 \code{a}，那就不同了。我们不能反转任意函数，但我们可以去对偶范畴。
+
+简短回顾：对于每个范畴 $\cat{C}$，都有一个对偶范畴 $\cat{C}^\mathit{op}$。它是一个与 $\cat{C}$ 具有相同对象的范畴，但所有箭头都反转了。
+
+考虑一个在 $\cat{C}^\mathit{op}$ 和其他某个范畴 $\cat{D}$ 之间进行的函子：
+\[F \Colon \cat{C}^\mathit{op} \to \cat{D}\]
+这样的函子将 $\cat{C}^\mathit{op}$ 中的态射 $f^\mathit{op} \Colon a \to b$ 映射到 $\cat{D}$ 中的态射 $F f^\mathit{op} \Colon F a \to F b$。但态射 $f^\mathit{op}$ 秘密地对应于原始范畴 $\cat{C}$ 中的某个态射 $f \Colon b \to a$。注意反转。
+
+现在，$F$ 是一个常规函子，但我们可以基于 $F$ 定义另一个映射，它不是函子——让我们称之为 $G$。它是从 $\cat{C}$ 到 $\cat{D}$ 的映射。它以与 $F$ 相同的方式映射对象，但在映射态射时，它会反转它们。它接受 $\cat{C}$ 中的态射 $f \Colon b \to a$，首先将其映射到对偶态射 $f^\mathit{op} \Colon a \to b$，然后对其使用函子 $F$，得到 $F f^\mathit{op} \Colon F a \to F b$。
+
+考虑到 $F a$ 与 $G a$ 相同，$F b$ 与 $G b$ 相同，整个过程可以描述为：$G f \Colon (b \to a) \to (G a \to G b)$
+这是一个“带扭曲的函子”。以这种方式反转态射方向的范畴映射称为\emph{逆变函子}（contravariant functor）。注意，逆变函子只是来自对偶范畴的常规函子。顺便说一句，常规函子——我们迄今为止一直在研究的那种——称为\emph{协变}（covariant）函子。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=40mm]{images/contravariant.jpg}
+\end{figure}
+
+\noindent
+这是在 Haskell 中定义逆变函子（实际上是逆变\emph{自}函子）的类型类：
+
+\src{snippet25}
+我们的类型构造器 \code{Op} 是它的一个实例：
+
+\src{snippet26}
+注意，函数 \code{f} 将自己插入到 \code{Op} 的内容——函数 \code{g}——\emph{之前}（即右侧）。
+
+如果你注意到它只是参数翻转的函数组合运算符，\code{Op} 的 \code{contramap} 定义可以变得更简洁。有一个特殊的函数用于翻转参数，称为 \code{flip}：
+
+\src{snippet27}
+有了它，我们得到：
+
+\src{snippet28}
+
+\section{Profunctor}
+
+我们已经看到函数箭头运算符在其第一个参数上是逆变的，在第二个参数上是协变的。这种野兽有名字吗？事实证明，如果目标范畴是 $\Set$，这种野兽被称为 \newterm{Profunctor}（副函子）。因为逆变函子等价于来自对偶范畴的协变函子，所以 Profunctor 定义为：
+\[\cat{C}^\mathit{op} \times \cat{D} \to \Set\]
+由于作为第一近似，Haskell 类型是集合，我们将名称 \code{Profunctor} 应用于两个参数的类型构造器 \code{p}，它在第一个参数上是逆变函子性的，在第二个参数上是函子性的。这是取自 \code{Data.Profunctor} 库的相应类型类：
+
+\src{snippet29}[b]
+所有三个函数都带有默认实现。就像 \code{Bifunctor} 一样，当声明 \code{Profunctor} 的实例时，你可以选择实现 \code{dimap} 并接受 \code{lmap} 和 \code{rmap} 的默认值，或者实现 \code{lmap} 和 \code{rmap} 并接受 \code{dimap} 的默认值。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/dimap.jpg}
+  \caption{dimap}
+\end{figure}
+
+\noindent
+现在我们可以断言函数箭头运算符是 \code{Profunctor} 的一个实例：
+
+\src{snippet30}[b]
+Profunctor 在 Haskell 透镜（lens）库中有应用。当我们讨论端（end）和余端（coend）时，我们会再次看到它们。
+
+\section{Hom 函子}
+
+上述例子反映了一个更一般的陈述，即接受一对对象 $a$ 和 $b$ 并将其分配给它们之间的态射集（Hom 集 $\cat{C}(a, b)$）的映射是一个函子。它是从积范畴 $\cat{C}^\mathit{op}\times{}\cat{C}$ 到集合范畴 $\Set$ 的函子。
+
+让我们定义它在态射上的作用。$\cat{C}^\mathit{op}\times{}\cat{C}$ 中的态射是来自 $\cat{C}$ 的一对态射：
+\begin{gather*}
+  f \Colon a' \to a \\
+  g \Colon b \to b'
+\end{gather*}
+这对的提升必须是从集合 $\cat{C}(a, b)$ 到集合 $\cat{C}(a', b')$ 的态射（函数）。只需选取 $\cat{C}(a, b)$ 的任何元素 $h$（它是从 $a$ 到 $b$ 的态射）并将其分配给：
+\[g \circ h \circ f\]
+它是 $\cat{C}(a', b')$ 的一个元素。
+
+如你所见，Hom 函子是 Profunctor 的特例。
+
+\section{挑战}
+
+\begin{enumerate}
+  \tightlist
+  \item
+        证明数据类型：
+
+        \begin{snip}{haskell}
+data Pair a b = Pair a b
+\end{snip}
+
+        是一个双函子。为了获得额外加分，实现 \code{Bifunctor} 的所有三个方法，并使用等式推理表明这些定义在可以应用时与默认实现兼容。
+  \item
+        展示 \code{Maybe} 的标准定义与此脱糖定义之间的同构：
+
+        \begin{snip}{haskell}
+type Maybe' a = Either (Const () a) (Identity a)
+\end{snip}
+
+        提示：定义两个实现之间的两个映射。为了获得额外加分，使用等式推理证明它们互为逆。
+  \item
+        让我们尝试另一种数据结构。我称之为 \code{PreList}，因为它是 \code{List} 的前身。它用类型参数 \code{b} 替换递归。
+
+        \begin{snip}{haskell}
+data PreList a b = Nil | Cons a b
+\end{snip}
+
+        你可以通过递归地将 \code{PreList} 应用于自身来恢复我们之前对 \code{List} 的定义（当我们讨论不动点时，我们会看到它是如何完成的）。
+
+        证明 \code{PreList} 是 \code{Bifunctor} 的实例。
+  \item
+        证明以下数据类型定义了 \code{a} 和 \code{b} 中的双函子：
+
+        \begin{snip}{haskell}
+data K2 c a b = K2 c
+
+data Fst a b = Fst a
+
+data Snd a b = Snd b
+\end{snip}
+
+        为了获得额外加分，对照 Conor McBride 的论文 \urlref{http://strictlypositive.org/CJ.pdf}{Clowns to the Left of me, Jokers to the Right} 检查你的解决方案。
+  \item
+        在 Haskell 以外的语言中定义双函子。在该语言中为通用配对实现 \code{bimap}。
+  \item
+        \code{std::map} 应该被认为是两个模板参数 \code{Key} 和 \code{T} 中的双函子还是 Profunctor？你将如何重新设计此数据类型以使其如此？
+\end{enumerate}

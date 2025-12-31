@@ -1,0 +1,237 @@
+\section{Kan 扩展}
+
+到目前为止，我们主要研究了涉及单个范畴的性质。即使在涉及两个范畴时，我们也主要关注它们之间的函子或伴随关系。但范畴论全是关于模式识别的。我们的大脑非常擅长发现模式，但要定义模式是什么却很困难。在范畴论中，模式通常由范畴来表示。
+
+一个简单的模式可能由几个对象和它们之间的一些态射组成。这样的模式可以用来挑选范畴中的特定配置。我们通过定义一个从模式范畴到目标范畴的函子来做到这一点。这种函子将对象映射到对象，将态射映射到态射，并保持结构（复合和恒等态射）。
+
+例如，如果我们想挑选一对对象，我们可以定义一个包含两个不相交对象 $a$ 和 $b$ 的离散范畴。从这个范畴到任何其他范畴 $\cat{C}$ 的函子将挑选出 $\cat{C}$ 中的两个对象（如果函子不是单射，则可能挑选出同一个对象两次）。
+
+如果我们想挑选一对对象及其之间的一个态射，我们可以定义一个包含两个对象 $a$ 和 $b$ 以及一个态射 $f: a \to b$ 的范畴。
+
+如果我们想挑选一个交换正方形，我们将定义一个包含四个对象和四个态射的范畴，这些态射形成一个正方形，并且复合路径相等。
+
+更一般地，我们可以定义一个形状非常复杂的模式，并使用函子在目标范畴中找到它的匹配项。
+
+现在假设我们有一个模式，并且我们已经在范畴 $\cat{C}$ 中找到了它的一个匹配项。我们想看看是否可以用一个更简单的对象来替换这个匹配项，同时保留其基本属性。这听起来很模糊，但我们已经看到了这种简化过程的例子。例如，如果模式由两个对象组成，我们可以用它们的积来替换它们。积是一个单一的对象，加上两个投影，它们概括了这对对象。
+
+再比如，如果模式是一个函子 $D$ 从某个范畴 $\cat{I}$ 到 $\cat{C}$，我们可以用它的极限来替换它。极限是一个对象，加上一族投影（自然变换），它们概括了函子 $D$。
+
+Kan 扩展将这个想法推广到了极致。我们不是简单地将模式概括为单个对象，而是尝试将一个模式范畴 $\cat{I}$ 扩展到另一个范畴 $\cat{A}$。我们有一个从 $\cat{I}$ 到 $\cat{C}$ 的函子 $D$，我们想找到一个从 $\cat{A}$ 到 $\cat{C}$ 的函子 $F$，它是 $D$ 的最佳近似。
+
+当然，我们需要某种方式将 $\cat{I}$ 与 $\cat{A}$ 联系起来。我们通常假设有一个函子 $K: \cat{I} \to \cat{A}$，它将模式嵌入到更大的范畴中。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/kan2.jpg}
+\end{figure}
+
+所以我们有三个范畴 $\cat{I}$、$\cat{A}$ 和 $\cat{C}$，以及两个函子 $D: \cat{I} \to \cat{C}$ 和 $K: \cat{I} \to \cat{A}$。我们正在寻找一个函子 $F: \cat{A} \to \cat{C}$。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/kan2.jpg}
+\end{figure}
+
+这个新函子 $F$ 应该具有这样的性质：当我们把它限制回 $\cat{I}$（通过与 $K$ 复合）时，我们应该得到类似于 $D$ 的东西。也就是说，$F \circ K$ 应该接近 $D$。
+
+“接近”在范畴论中通常意味着存在一个自然变换。所以我们正在寻找一个函子 $F$ 和一个自然变换 $\epsilon: F \circ K \to D$（或者反过来，$\eta: D \to F \circ K$）。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/kan3-e1492120491591.jpg}
+\end{figure}
+
+当然，通常会有很多这样的函子。我们想要最好的一对 $(F, \epsilon)$。这就是泛性质发挥作用的地方。我们说 $(F, \epsilon)$ 是 $D$ 沿 $K$ 的\emph{右 Kan 扩展}，如果对于任何其他对 $(F', \epsilon')$，存在唯一的自然变换 $\sigma: F' \to F$，使得 $\epsilon' = \epsilon \cdot (\sigma \circ K)$。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/kan31-e1492120512209.jpg}
+\end{figure}
+
+这有点拗口，但图表会有所帮助。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/kan5.jpg}
+\end{figure}
+
+右 Kan 扩展通常记为 $\Ran_K D$。
+
+类似地，我们可以定义\emph{左 Kan 扩展} $\Lan_K D$，它配备了一个自然变换 $\eta: D \to \Lan_K D \circ K$。它是通用的，意味着对于任何其他对 $(F', \eta')$，存在唯一的自然变换 $\sigma: \Lan_K D \to F'$，使得 $\eta' = (\sigma \circ K) \cdot \eta$。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/kan6.jpg}
+\end{figure}
+
+\section{作为伴随的 Kan 扩展}
+
+Kan 扩展实际上是伴随的一种特例。让我们看看这是如何工作的。
+
+我们正在寻找一个函子 $F: \cat{A} \to \cat{C}$。所有这样的函子形成一个函子范畴 $[\cat{A}, \cat{C}]$。
+
+我们给定了函子 $D: \cat{I} \to \cat{C}$，它是函子范畴 $[\cat{I}, \cat{C}]$ 中的一个对象。
+
+我们还给定了函子 $K: \cat{I} \to \cat{A}$。这个函子诱导了一个从 $[\cat{A}, \cat{C}]$ 到 $[\cat{I}, \cat{C}]$ 的函子。这个诱导函子是通过与 $K$ 预复合给出的：
+\[ - \circ K : [\cat{A}, \cat{C}] \to [\cat{I}, \cat{C}] \]
+它将任何函子 $F \in [\cat{A}, \cat{C}]$ 映射到 $F \circ K \in [\cat{I}, \cat{C}]$。
+
+现在我们可以问：这个预复合函子有伴随吗？
+
+如果是左伴随，它将把 $[\cat{I}, \cat{C}]$ 中的函子 $D$ 映射到 $[\cat{A}, \cat{C}]$ 中的函子。让我们把这个假设的左伴随称为 $\Lan_K$。根据伴随的定义，我们有：
+\[ [\cat{A}, \cat{C}](\Lan_K D, F) \cong [\cat{I}, \cat{C}](D, F \circ K) \]
+右边是 $D$ 和 $F \circ K$ 之间的自然变换集。这正是我们在左 Kan 扩展定义中看到的自然变换 $\eta$。左边告诉我们，这种自然变换与从 $\Lan_K D$ 到 $F$ 的自然变换一一对应。这正是左 Kan 扩展的泛性质！
+
+所以，左 Kan 扩展 $\Lan_K$ 是预复合函子 $- \circ K$ 的左伴随。
+
+类似地，右 Kan 扩展 $\Ran_K$ 是预复合函子的右伴随：
+\[ [\cat{I}, \cat{C}](F \circ K, D) \cong [\cat{A}, \cat{C}](F, \Ran_K D) \]
+这解释了为什么 Kan 扩展如此重要：它们与函子复合这一非常基本的操作密切相关。
+
+\section{作为极限的 Kan 扩展}
+
+我说过 Kan 扩展是极限的推广。让我们看看这是怎么回事。
+
+极限是用锥定义的。锥由一个对象 $c$（锥的顶点）和一族从 $c$ 到图表 $D$ 的态射组成。我们可以把 $c$ 看作是一个常数函子 $\Delta_c$，它把 $\cat{I}$ 中的所有对象都映射到 $c$。那么锥就是从 $\Delta_c$ 到 $D$ 的自然变换。
+
+极限是通用的锥。也就是说，对于任何其他锥（从 $\Delta_{c'}$ 到 $D$ 的自然变换），存在唯一的态射 $c' \to c$，它诱导了锥之间的映射。
+
+现在让我们看看右 Kan 扩展的定义。我们有 $K: \cat{I} \to \cat{A}$。如果我们取 $\cat{A}$ 为单对象范畴 $\cat{1}$（只有一个对象和恒等态射），那么 $K$ 就变得微不足道了：它把 $\cat{I}$ 中的所有东西都映射到 $\cat{1}$ 中的那个唯一对象。
+
+从 $\cat{1}$ 到 $\cat{C}$ 的函子 $F$ 只是挑选出 $\cat{C}$ 中的一个对象 $c$。
+复合 $F \circ K$ 实际上就是常数函子 $\Delta_c$。
+自然变换 $\epsilon: F \circ K \to D$ 就是从 $\Delta_c$ 到 $D$ 的锥。
+
+右 Kan 扩展 $\Ran_K D$ 是一个函子 $\cat{1} \to \cat{C}$，即 $\cat{C}$ 中的一个对象，比如说 $\lim D$。
+泛性质说，对于任何其他 $F'$（即对象 $c'$）和自然变换 $\epsilon'$（即锥），存在唯一的自然变换 $\sigma: F' \to \Ran_K D$（即态射 $c' \to \lim D$）。
+
+这正是极限的定义！所以，当 $K$ 是到终范畴 $\cat{1}$ 的唯一函子时，右 Kan 扩展就是极限。
+
+类似地，当 $K: \cat{I} \to \cat{1}$ 时，左 Kan 扩展对应于余极限。
+
+\section{作为端的 Kan 扩展}
+
+我们已经看到 Kan 扩展可以定义为伴随。如果这些伴随存在，我们可以使用端和余端公式来计算它们。
+
+让我们从右 Kan 扩展开始。我们正在寻找 $\Ran_K D a$。它是范畴 $\cat{C}$ 中的一个对象（假设 $\cat{C}$ 是 $\Set$，或者我们正在使用富集范畴论）。
+
+公式是：
+\[ \Ran_K D a \cong \int_i \Set(\cat{A}(a, K i), D i) \]
+让我们试着理解这个公式。我们在对 $i$ 进行积分（取端）。被积函数是 $\Set(\cat{A}(a, K i), D i)$。这是一个函数集，从 $\cat{A}(a, K i)$ 到 $D i$。
+$\cat{A}(a, K i)$ 是 $\cat{A}$ 中从 $a$ 到 $K i$ 的态射集。
+所以，对于 $\cat{I}$ 中的每个对象 $i$，我们考虑从“$a$ 到 $K i$ 的态射”到“$D i$ 的元素”的所有函数。
+端取所有这些函数的“交集”，使得它们与 $\cat{I}$ 中的态射相容（即它们形成一个自然变换）。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/kan13.jpg}
+\end{figure}
+
+\noindent
+注意，这个 hom 函子是两个函子的复合：
+\[\cat{A}(a, K -) = \cat{A}(a, -) \circ K\]
+右 Kan 扩展是函子复合的右伴随：
+\[[\cat{I}, \Set](F' \circ K, D) \cong [\cat{A}, \Set](F', \Ran_{K}D)\]
+让我们看看当我们用 hom 函子替换 $F'$ 时会发生什么：
+\[[\cat{I}, \Set](\cat{A}(a, -) \circ K, D) \cong [\cat{A}, \Set](\cat{A}(a, -), \Ran_{K}D)\]
+然后内联复合：
+\[[\cat{I}, \Set](\cat{A}(a, K -), D) \cong [\cat{A}, \Set](\cat{A}(a, -), \Ran_{K}D)\]
+右边可以使用米田引理简化：
+\[[\cat{I}, \Set](\cat{A}(a, K -), D) \cong \Ran_{K}D a\]
+我们现在可以将自然变换集重写为端，从而得到右 Kan 扩展的这个非常方便的公式：
+\[\Ran_{K}D a \cong \int_i \Set(\cat{A}(a, K i), D i)\]
+左 Kan 扩展有一个类似的余端公式：
+\[\Lan_{K}D a = \int^i \cat{A}(K i, a)\times{}D i\]
+为了看到这一点，我们将证明这确实是函子复合的左伴随：
+\[[\cat{A}, \Set](\Lan_{K}D, F') \cong [\cat{I}, \Set](D, F' \circ K)\]
+让我们将我们的公式代入左边：
+\[[\cat{A}, \Set](\int^i \cat{A}(K i, -)\times{}D i, F')\]
+这是一组自然变换，所以它可以重写为一个端：
+\[\int_a \Set(\int^i \cat{A}(K i, a)\times{}D i, F' a)\]
+利用 hom 函子的连续性，我们可以用端替换余端：
+\[\int_a \int_i \Set(\cat{A}(K i, a)\times{}D i, F' a)\]
+我们可以使用积-指数伴随：
+\[\int_a \int_i \Set(\cat{A}(K i, a),\ (F' a)^{D i})\]
+指数同构于相应的 hom 集：
+\[\int_a \int_i \Set(\cat{A}(K i, a),\ \Set(D i, F' a))\]
+有一个叫做 Fubini 定理的定理允许我们交换两个端：
+\[\int_i \int_a \Set(\cat{A}(K i, a),\ \Set(D i, F' a))\]
+内部的端表示两个函子之间的自然变换集，所以我们可以使用米田引理：
+\[\int_i \Set(D i, F' (K i))\]
+这确实是构成我们着手证明的伴随右侧的自然变换集：
+\[[\cat{I}, \Set](D, F' \circ K)\]
+这些使用端、余端和米田引理的计算对于端的“微积分”来说是非常典型的。
+
+\section{Haskell 中的 Kan 扩展}
+
+Kan 扩展的端/余端公式可以很容易地翻译成 Haskell。让我们从右扩展开始：
+\[\Ran_{K}D a \cong \int_i \Set(\cat{A}(a, K i), D i)\]
+我们用全称量词替换端，用函数类型替换 hom 集：
+
+\src{snippet01}
+看着这个定义，很明显 \code{Ran} 必须包含一个类型为 \code{a} 的值，函数可以应用于该值，以及两个函子 \code{k} 和 \code{d} 之间的自然变换。例如，假设 \code{k} 是树函子，\code{d} 是列表函子，并且你被赋予了一个 \code{Ran Tree {[}{]} String}。如果你传递给它一个函数：
+
+\src{snippet02}
+你会得到一个 \code{Int} 列表，依此类推。右 Kan 扩展将使用你的函数生成一棵树，然后将其重新打包成一个列表。例如，你可以传递给它一个从字符串生成解析树的解析器，你会得到一个对应于这棵树的深度优先遍历的列表。
+
+右 Kan 扩展可以通过将函子 \code{d} 替换为恒等函子来计算给定函子的左伴随。这导致函子 \code{k} 的左伴随由以下类型的多态函数集表示：
+
+\src{snippet03}
+假设 \code{k} 是从幺半群范畴出发的遗忘函子。全称量词随后遍历所有幺半群。当然，在 Haskell 中我们无法表达幺半群法则，但以下是结果自由函子的一个不错的近似（遗忘函子 \code{k} 在对象上是恒等的）：
+
+\src{snippet04}
+正如预期的那样，它生成自由幺半群，或 Haskell 列表：
+
+\src{snippet05}
+左 Kan 扩展是一个余端：
+\[\Lan_{K}D a = \int^i \cat{A}(K i, a)\times{}D i\]
+所以它转化为存在量词。符号化地：
+
+\begin{snip}{haskell}
+Lan k d a = exists i. (k i -> a, d i)
+\end{snip}
+这可以在 Haskell 中使用 \acronym{GADT} 或使用全称量化数据构造函数来编码：
+
+\src{snippet06}
+这个数据结构的解释是，它包含一个函数，该函数接受一些未指定的 \code{i} 的容器并生成一个 \code{a}。它还有一个那些 \code{i} 的容器。由于你不知道 \code{i} 是什么，你对这个数据结构唯一能做的事情就是检索 \code{i} 的容器，使用自然变换将其重新打包到由函子 \code{k} 定义的容器中，并调用函数以获得 \code{a}。例如，如果 \code{d} 是一棵树，\code{k} 是一个列表，你可以序列化这棵树，用结果列表调用函数，并获得一个 \code{a}。
+
+左 Kan 扩展可以用来计算函子的右伴随。我们知道积函子的右伴随是指数，所以让我们试着使用 Kan 扩展来实现它：
+
+\src{snippet07}
+这确实同构于函数类型，如下面的一对函数所证明的那样：
+
+\src{snippet08}
+注意，正如前面在一般情况下所描述的，我们执行了以下步骤：
+
+\begin{enumerate}
+  \tightlist
+  \item
+        检索了 \code{x} 的容器（在这里，它只是一个平凡的恒等容器）和函数 \code{f}。
+  \item
+        使用恒等函子和对函子之间的自然变换重新打包了容器。
+  \item
+        调用了函数 \code{f}。
+\end{enumerate}
+
+\section{自由函子}
+
+Kan 扩展的一个有趣应用是自由函子的构造。它是以下实际问题的解决方案：假设你有一个类型构造器——即对象的映射。是否可能基于这个类型构造器定义一个函子？换句话说，我们能否定义一个态射映射，将这个类型构造器扩展为一个成熟的自函子？
+
+关键的观察是，类型构造器可以描述为一个定义域是离散范畴的函子。离散范畴除了恒等态射外没有其他态射。给定一个范畴 $\cat{C}$，我们总是可以通过简单地丢弃所有非恒等态射来构造一个离散范畴 $\cat{|C|}$。从 $\cat{|C|}$ 到 $\cat{C}$ 的函子 $F$ 就是一个简单的对象映射，或者我们在 Haskell 中所说的类型构造器。还有一个规范函子 $J$ 将 $\cat{|C|}$ 注入 $\cat{C}$：它是对象上的恒等（以及恒等态射上的恒等）。$F$ 沿 $J$ 的左 Kan 扩展（如果存在）就是从 $\cat{C}$ 到 $\cat{C}$ 的函子：
+\[\Lan_{J}F a = \int^i \cat{C}(J i, a)\times{}F i\]
+它被称为基于 $F$ 的自由函子。
+
+在 Haskell 中，我们会这样写：
+
+\src{snippet09}
+确实，对于任何类型构造器 \code{f}，\code{FreeF f} 是一个函子：
+
+\src{snippet10}
+正如你所看到的，自由函子通过记录函数及其参数来伪造函数的提升。它通过记录它们的组合来累积提升的函数。函子法则自动满足。这种构造在论文 \urlref{http://okmij.org/ftp/Haskell/extensible/more.pdf}{Freer Monads, More Extensible Effects} 中被使用。
+
+或者，我们可以使用右 Kan 扩展来达到同样的目的：
+
+\src{snippet11}
+很容易检查这确实是一个函子：
+
+\src{snippet12}

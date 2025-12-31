@@ -1,0 +1,249 @@
+% !TEX root = ../../ctfp-print.tex
+
+\lettrine[lhang=0.17]{如}{果一个范畴}的对象构成一个集合，那么它就是\emph{小}的。但我们知道有些东西比集合更大。众所周知，在标准集合论（Zermelo-Fraenkel 理论，可选地增加了选择公理）中无法形成所有集合的集合。所以所有集合的范畴必须是大的。有一些数学技巧，如 Grothendieck 宇宙，可以用来定义超越集合的汇集。这些技巧让我们能够谈论大范畴。
+
+如果任意两个对象之间的态射构成一个集合，那么该范畴就是\emph{局部小}的。如果它们不构成集合，我们就必须重新思考一些定义。特别是，如果我们甚至不能从集合中选取态射，那么复合态射意味着什么？解决方案是通过用来自其他某个范畴 $\cat{V}$ 的\emph{对象}替换 Hom 集（它们是 $\Set$ 中的对象）来引导我们自己。区别在于，一般来说，对象没有元素，所以我们不再被允许谈论单个态射。我们必须根据可以对 Hom 对象作为一个整体执行的操作来定义\emph{富集}范畴的所有属性。为了做到这一点，提供 Hom 对象的范畴必须具有额外的结构——它必须是一个幺半范畴。如果我们称这个幺半范畴为 $\cat{V}$，我们可以谈论一个在 $\cat{V}$ 上富集的范畴 $\cat{C}$。
+
+除了大小原因之外，我们可能有兴趣将 Hom 集推广到具有比单纯集合更多结构的东西。例如，传统的范畴没有对象之间距离的概念。两个对象要么通过态射连接，要么不连接。连接到给定对象的所有对象都是它的邻居。与现实生活不同；在一个范畴中，朋友的朋友的朋友和我亲密的朋友一样亲近。在一个适当富集的范畴中，我们可以定义对象之间的距离。
+
+还有一个非常实际的原因需要获得一些富集范畴的经验，那就是因为一个非常有用的范畴知识在线来源 \urlref{https://ncatlab.org/}{nLab} 主要是用富集范畴编写的。
+
+\section{为什么是幺半范畴？}
+
+在构造富集范畴时，我们必须记住，当我们用 $\Set$ 替换幺半范畴并用 Hom 集替换 Hom 对象时，我们应该能够恢复通常的定义。实现这一点的最佳方法是从通常的定义开始，并以无点的方式重新表述它们——即不命名集合的元素。
+
+让我们从复合的定义开始。通常，它接受一对态射，一个来自 $\cat{C}(b, c)$，一个来自 $\cat{C}(a, b)$，并将它们映射到 $\cat{C}(a, c)$ 中的一个态射。换句话说，它是一个映射：
+\[\cat{C}(b, c)\times{}\cat{C}(a, b) \to \cat{C}(a, c)\]
+这是集合之间的函数——其中一个是两个 Hom 集的笛卡尔积。这个公式可以通过用更一般的东西替换笛卡尔积来轻松推广。范畴积可以工作，但我们可以更进一步，使用完全通用的张量积。
+
+接下来是恒等态射。我们可以使用从单元素集合 $\cat{1}$ 出发的函数来定义它们，而不是从 Hom 集中选取单个元素：
+\[j_a \Colon \cat{1} \to \cat{C}(a, a)\]
+同样，我们可以用终对象替换单元素集合，但我们可以更进一步，用张量积的单位 $i$ 替换它。
+
+正如你所看到的，取自某个幺半范畴 $\cat{V}$ 的对象是 Hom 集替换的良好候选者。
+
+\section{幺半范畴}
+
+我们之前讨论过幺半范畴，但值得重申定义。幺半范畴定义了一个张量积，它是一个双函子：
+\[\otimes \Colon \cat{V}\times{}\cat{V} \to \cat{V}\]
+我们希望张量积是结合的，但满足在自然同构意义下的结合律就足够了。这个同构被称为结合子。它的分量是：
+\[\alpha_{a b c} \Colon (a \otimes b) \otimes c \to a \otimes (b \otimes c)\]
+它必须在所有三个参数上都是自然的。
+
+幺半范畴还必须定义一个特殊的单位对象 $i$，它充当张量积的单位；同样，是在自然同构的意义下。这两个同构分别称为左单位子和右单位子，它们的分量是：
+\begin{align*}
+  \lambda_a & \Colon i \otimes a \to a \\
+  \rho_a    & \Colon a \otimes i \to a
+\end{align*}
+结合子和单位子必须满足相容性条件：
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}[row sep=large]
+    ((a \otimes b) \otimes c) \otimes d
+    \arrow[d, "\alpha_{(a \otimes b)cd}"]
+    \arrow[rr, "\alpha_{abc} \otimes \id_d"]
+    & & (a \otimes (b \otimes c)) \otimes d
+    \arrow[d, "\alpha_{a(b \otimes c)d}"] \\
+    (a \otimes b) \otimes (c \otimes d)
+    \arrow[rd, "\alpha_{ab(c \otimes d)}"]
+    & & a \otimes ((b \otimes c) \otimes d)
+    \arrow[ld, "\id_a \otimes \alpha_{bcd}"] \\
+    & a \otimes (b \otimes (c \otimes d))
+  \end{tikzcd}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}[row sep=large]
+    (a \otimes i) \otimes b
+    \arrow[dr, "\rho_{a} \otimes \id_b"']
+    \arrow[rr, "\alpha_{aib}"]
+    & & a \otimes (i \otimes b)
+    \arrow[dl, "\id_a \otimes \lambda_b"] \\
+    & a \otimes b
+  \end{tikzcd}
+\end{figure}
+
+\noindent
+如果存在具有以下分量的自然同构，则幺半范畴被称为\newterm{对称的}：
+\[\gamma_{a b} \Colon a \otimes b \to b \otimes a\]
+其“平方为一”：
+\[\gamma_{b a} \circ \gamma_{a b} = \idarrow[a \otimes b]\]
+并且与幺半结构一致。
+
+关于幺半范畴的一件有趣的事情是，你也许能够将内部 Hom（函数对象）定义为张量积的右伴随。你可能还记得，函数对象或指数的标准定义是通过范畴积的右伴随来实现的。对于任何一对对象都存在这种对象的范畴被称为笛卡尔闭范畴。这是定义幺半范畴中内部 Hom 的伴随：
+\[\cat{V}(a \otimes b, c) \sim \cat{V}(a, [b, c])\]
+遵循 \urlref{http://www.tac.mta.ca/tac/reprints/articles/10/tr10.pdf}{G. M. Kelly}，我使用符号 ${[}b, c{]}$ 表示内部 Hom。这个伴随的余单位是自然变换，其分量称为求值态射：
+\[\varepsilon_{a b} \Colon ([a, b] \otimes a) \to b\]
+注意，如果张量积不是对称的，我们可以定义另一个内部 Hom，记为 ${[}{[}a, c{]}{]}$，使用以下伴随：
+\[\cat{V}(a \otimes b, c) \sim \cat{V}(b, [[a, c]])\]
+两者都定义的幺半范畴称为\newterm{双闭的}。一个不是双闭的范畴的例子是 $\Set$ 中的自函子范畴，其中函子复合充当张量积。这就是我们用来定义单子的范畴。
+
+\section{富集范畴}
+
+在幺半范畴 $\cat{V}$ 上富集的范畴 $\cat{C}$ 用 Hom 对象替换 Hom 集。对于 $\cat{C}$ 中的每一对对象 $a$ 和 $b$，我们关联 $\cat{V}$ 中的一个对象 $\cat{C}(a, b)$。我们对 Hom 对象使用与 Hom 集相同的符号，但要理解它们不包含态射。另一方面，$\cat{V}$ 是一个具有 Hom 集和态射的常规（非富集）范畴。所以我们并没有完全摆脱集合——我们只是把它们扫到了地毯下。
+
+由于我们不能谈论 $\cat{C}$ 中的单个态射，态射的复合被 $\cat{V}$ 中的一族态射所取代：
+\[\circ \Colon \cat{C}(b, c) \otimes \cat{C}(a, b) \to \cat{C}(a, c)\]
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.45\textwidth]{images/composition.jpg}
+\end{figure}
+
+\noindent
+类似地，恒等态射被 $\cat{V}$ 中的一族态射所取代：
+\[j_a \Colon i \to \cat{C}(a, a)\]
+其中 $i$ 是 $\cat{V}$ 中的张量单位。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/id.jpg}
+\end{figure}
+
+\noindent
+复合的结合性是根据 $\cat{V}$ 中的结合子定义的：
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}[column sep=large]
+    (\cat{C}(c,d) \otimes \cat{C}(b,c)) \otimes \cat{C}(a,b)
+    \arrow[r, "\circ\otimes\id"]
+    \arrow[dd, "\alpha"]
+    & \cat{C}(b,d) \otimes \cat{C}(a,b)
+    \arrow[dr, "\circ"] \\
+    & & \cat{C}(a,d) \\
+    \cat{C}(c,d) \otimes (\cat{C}(b,c) \otimes \cat{C}(a,b))
+    \arrow[r, "\id\otimes\circ"]
+    & \cat{C}(c,d) \otimes \cat{C}(a,c)
+    \arrow[ur, "\circ"]
+  \end{tikzcd}
+\end{figure}
+
+\noindent
+单位律同样用单位子表示：
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}
+    \centering
+    \begin{tikzcd}[row sep=large]
+      \cat{C}(a,b) \otimes i
+      \arrow[rr, "\id \otimes j_a"]
+      \arrow[dr, "\rho"]
+      & & \cat{C}(a,b) \otimes \cat{C}(a,a)
+      \arrow[dl, "\circ"] \\
+      & \cat{C}(a,b)
+    \end{tikzcd}
+  \end{subfigure}
+  \hspace{1cm}
+  \begin{subfigure}
+    \centering
+    \begin{tikzcd}[row sep=large]
+      i \otimes \cat{C}(a,b)
+      \arrow[rr, "j_b \otimes \id"]
+      \arrow[dr, "\lambda"]
+      & & \cat{C}(b,b) \otimes \cat{C}(a,b)
+      \arrow[dl, "\circ"] \\
+      & \cat{C}(a,b)
+    \end{tikzcd}
+  \end{subfigure}
+\end{figure}
+
+\section{预序}
+
+预序被定义为瘦范畴，即每个 Hom 集要么为空要么为单元素的范畴。我们将非空集 $\cat{C}(a, b)$ 解释为 $a$ 小于或等于 $b$ 的证明。这样的范畴可以解释为在一个非常简单的幺半范畴上富集，该范畴只包含两个对象，$0$ 和 $1$（有时称为 $\mathit{False}$ 和 $\mathit{True}$）。除了强制性的恒等态射外，这个范畴还有一个从 $0$ 到 $1$ 的态射，我们称之为 $0 \to 1$。可以在其中建立一个简单的幺半结构，张量积模拟 $0$ 和 $1$ 的简单算术（即，唯一的非零积是 $1 \otimes 1$）。这个范畴中的恒等对象是 $1$。这是一个严格幺半范畴，也就是说，结合子和单位子是恒等态射。
+
+由于在预序中 Hom 集要么为空要么为单元素，我们可以很容易地用我们微小范畴中的 Hom 对象替换它。富集预序 $\cat{C}$ 对于任何一对对象 $a$ 和 $b$ 都有一个 Hom 对象 $\cat{C}(a, b)$。如果 $a$ 小于或等于 $b$，则此对象为 $1$；否则为 $0$。
+
+让我们看看复合。任何两个对象的张量积都是 $0$，除非它们都是 $1$，在这种情况下它是 $1$。如果是 $0$，那么我们对复合态射有两个选择：它可以是 $\idarrow[0]$ 或 $0 \to 1$。但如果是 $1$，那么唯一的选择是 $\idarrow[1]$。将其翻译回关系，这表示如果 $a \leqslant b$ 且 $b \leqslant c$，则 $a \leqslant c$，这正是我们需要的传递律。
+
+恒等呢？它是从 $1$ 到 $\cat{C}(a, a)$ 的态射。只有从 $1$ 出发的一个态射，那就是恒等 $\idarrow[1]$，所以 $\cat{C}(a, a)$ 必须是 $1$。这意味着 $a \leqslant a$，这是预序的自反律。所以如果我们把预序实现为富集范畴，传递性和自反性都会自动强制执行。
+
+\section{度量空间}
+
+一个有趣的例子归功于 \urlref{http://www.tac.mta.ca/tac/reprints/articles/1/tr1.pdf}{William Lawvere}。他注意到度量空间可以使用富集范畴来定义。度量空间定义了任意两个对象之间的距离。这个距离是一个非负实数。包含无穷大作为可能的值很方便。如果距离是无限的，就没有办法从起始对象到达目标对象。
+
+距离必须满足一些明显的属性。其中之一是对象到自身的距离必须为零。另一个是三角不等式：直接距离不大于带有中间站点的距离之和。我们不要求距离是对称的，这起初看起来可能很奇怪，但正如 Lawvere 解释的那样，你可以想象在一个方向上你是上坡，而在另一个方向上你是下坡。无论如何，对称性可以稍后作为附加约束强加。
+
+那么如何将度量空间转换为范畴语言呢？我们必须构造一个范畴，其中 Hom 对象是距离。请注意，距离不是态射而是 Hom 对象。Hom 对象怎么能是数字呢？只有当我们能构造一个幺半范畴 $\cat{V}$，其中这些数字是对象时才行。非负实数（加上无穷大）形成全序，所以它们可以被视为瘦范畴。两个这样的数字 $x$ 和 $y$ 之间的态射当且仅当 $x \geqslant y$ 时存在（注意：这与预序定义中传统使用的方向相反）。幺半结构由加法给出，零作为单位对象。换句话说，两个数字的张量积是它们的和。
+
+度量空间是在这样一个幺半范畴上富集的范畴。从对象 $a$ 到 $b$ 的 Hom 对象 $\cat{C}(a, b)$ 是一个非负（可能无限）数，我们将称之为从 $a$ 到 $b$ 的距离。让我们看看在这样一个范畴中我们得到的恒等和复合是什么。
+
+根据我们的定义，从张量单位（即数字零）到 Hom 对象 $\cat{C}(a, a)$ 的态射是关系：
+\[0 \geqslant \cat{C}(a, a)\]
+由于 $\cat{C}(a, a)$ 是一个非负数，这个条件告诉我们从 $a$ 到 $a$ 的距离总是零。检查通过！
+
+现在让我们谈谈复合。我们从两个相邻 Hom 对象的张量积 $\cat{C}(b, c) \otimes \cat{C}(a, b)$ 开始。我们将张量积定义为两个距离的和。复合是 $\cat{V}$ 中从这个积到 $\cat{C}(a, c)$ 的态射。$\cat{V}$ 中的态射被定义为大于或等于关系。换句话说，从 $a$ 到 $b$ 和从 $b$ 到 $c$ 的距离之和大于或等于从 $a$ 到 $c$ 的距离。但这正是标准的三角不等式。检查通过！
+
+通过用富集范畴重新定义度量空间，我们“免费”获得了三角不等式和零自距离。
+
+\section{富集函子}
+
+函子的定义涉及态射的映射。在富集设置中，我们没有单个态射的概念，所以我们必须批量处理 Hom 对象。Hom 对象是幺半范畴 $\cat{V}$ 中的对象，我们可以支配它们之间的态射。因此，当范畴在同一个幺半范畴 $\cat{V}$ 上富集时，定义它们之间的富集函子是有意义的。然后我们可以使用 $\cat{V}$ 中的态射来映射两个富集范畴之间的 Hom 对象。
+
+两个范畴 $\cat{C}$ 和 $\cat{D}$ 之间的\newterm{富集函子} $F$，除了将对象映射到对象之外，还为 $\cat{C}$ 中的每一对对象分配 $\cat{V}$ 中的一个态射：
+\[F_{a b} \Colon \cat{C}(a, b) \to \cat{D}(F a, F b)\]
+函子是一个保持结构的映射。对于常规函子，这意味着保持复合和恒等。在富集设置中，复合的保持意味着下图交换：
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}[column sep=large, row sep=large]
+    \cat{C}(b,c) \otimes \cat{C}(a,b)
+    \arrow[r, "\circ"]
+    \arrow[d, "F_{bc} \otimes F_{ab}"]
+    & \cat{C}(a,c)
+    \arrow[d, "F_{ac}"] \\
+    \cat{D}(F b, F c) \otimes \cat{D}(F a, F b)
+    \arrow[r,  "\circ"]
+    & \cat{D}(F a, F c)
+  \end{tikzcd}
+\end{figure}
+
+\noindent
+恒等的保持被“选择”恒等的 $\cat{V}$ 中态射的保持所取代：
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}[row sep=large]
+    & i \arrow[dl, "j_a"'] \arrow[dr, "j_{F a}"] & \\
+    \cat{C}(a,a)
+    \arrow[rr, "F_{aa}"]
+    & & \cat{D}(F a, F a)
+  \end{tikzcd}
+\end{figure}
+
+\section{自富集}
+
+闭对称幺半范畴可以通过用内部 Hom 替换 Hom 集来进行自富集（见上面的定义）。为了使其工作，我们必须定义内部 Hom 的复合律。换句话说，我们必须实现具有以下签名的态射：
+\[[b, c] \otimes [a, b] \to [a, c]\]
+这与任何其他编程任务没有太大区别，除了在范畴论中，我们通常使用无点实现。我们首先指定它应该是其元素的集合。在这种情况下，它是 Hom 集的一个成员：
+\[\cat{V}([b, c] \otimes [a, b], [a, c])\]
+这个 Hom 集同构于：
+\[\cat{V}(([b, c] \otimes [a, b]) \otimes a, c)\]
+我刚刚使用了定义内部 Hom ${[}a, c{]}$ 的伴随。如果我们能在这个新集中构建一个态射，伴随将指向原始集中的态射，然后我们可以将其用作复合。我们通过组合几个我们可以支配的态射来构造这个态射。首先，我们可以使用结合子 $\alpha_{{[}b, c{]}\ {[}a, b{]}\ a}$ 来重新结合左边的表达式：
+\[([b, c] \otimes [a, b]) \otimes a \to [b, c] \otimes ([a, b] \otimes a)\]
+我们可以跟随伴随的余单位 $\varepsilon_{a b}$：
+\[[b, c] \otimes ([a, b] \otimes a) \to [b, c] \otimes b\]
+并再次使用余单位 $\varepsilon_{b c}$ 到达 $c$。我们因此构造了一个态射：
+\[\varepsilon_{b c} \circ (\idarrow[{[b, c]}] \otimes \varepsilon_{a b}) \circ \alpha_{[b, c] [a, b] a}\]
+它是 Hom 集的一个元素：
+\[\cat{V}(([b, c] \otimes [a, b]) \otimes a, c)\]
+伴随将给我们我们正在寻找的复合律。
+
+类似地，恒等：
+\[j_a \Colon i \to [a, a]\]
+是以下 Hom 集的成员：
+\[\cat{V}(i, [a, a])\]
+通过伴随，它同构于：
+\[\cat{V}(i \otimes a, a)\]
+我们知道这个 Hom 集包含左恒等 $\lambda_a$。我们可以将 $j_a$ 定义为它在伴随下的像。
+
+自富集的一个实际例子是作为编程语言中类型原型的范畴 $\Set$。我们之前已经看到，关于笛卡尔积，它是一个闭幺半范畴。在 $\Set$ 中，任意两个集合之间的 Hom 集本身就是一个集合，所以它是 $\Set$ 中的一个对象。我们知道它同构于指数集，所以外部和内部 Hom 是等价的。现在我们也知道，通过自富集，我们可以使用指数集作为 Hom 对象，并根据指数对象的笛卡尔积来表达复合。
+
+\section{与 $\cat{2}$-范畴的关系}
+
+我在 $\Cat$（（小）范畴的范畴）的背景下谈到了 $\cat{2}$-范畴。范畴之间的态射是函子，但还有一个额外的结构：函子之间的自然变换。在 $\cat{2}$-范畴中，对象通常称为 0-胞腔；态射称为 1-胞腔；态射之间的态射称为 2-胞腔。在 $\Cat$ 中，0-胞腔是范畴，1-胞腔是函子，2-胞腔是自然变换。
+
+但请注意，两个范畴之间的函子也构成一个范畴；所以，在 $\Cat$ 中，我们实际上有一个\emph{Hom 范畴}而不是 Hom 集。事实证明，就像 $\Set$ 可以被视为在 $\Set$ 上富集的范畴一样，$\Cat$ 可以被视为在 $\Cat$ 上富集的范畴。甚至更一般地，就像每个范畴都可以被视为在 $\Set$ 上富集一样，每个 $\cat{2}$-范畴都可以被认为是在 $\Cat$ 上富集的。

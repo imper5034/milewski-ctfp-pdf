@@ -1,0 +1,234 @@
+% !TEX root = ../../ctfp-print.tex
+
+\lettrine[lhang=0.17]{既}{然我们已经涵盖了}单子，我们可以利用对偶性的好处，只需反转箭头并在相反的范畴中工作，就可以免费获得余单子。
+
+回想一下，在最基本的层面上，单子是关于组合 Kleisli 箭头的：
+
+\src{snippet01}
+其中 \code{m} 是一个作为单子的函子。如果我们使用字母 \code{w}（倒置的 \code{m}）表示余单子，我们可以将余 Kleisli 箭头定义为以下类型的态射：
+
+\src{snippet02}
+余 Kleisli 箭头的鱼形操作符的模拟定义为：
+
+\src{snippet03}
+为了让余 Kleisli 箭头形成一个范畴，我们还必须有一个恒等余 Kleisli 箭头，称为 \code{extract}：
+
+\src{snippet04}
+这是 \code{return} 的对偶。我们还必须强加结合律以及左和右恒等律。把它们放在一起，我们可以在 Haskell 中定义一个余单子为：
+
+\src{snippet05}
+实际上，我们使用稍微不同的原语，正如我们稍后将看到的。
+
+问题是，余单子在编程中有什么用？
+
+\section{使用余单子编程}
+
+让我们比较一下单子和余单子。单子提供了一种使用 \code{return} 将值放入容器的方法。它不提供访问存储在内部的值或多个值的方法。当然，实现单子的数据结构可能会提供对其内容的访问，但这被视为额外的奖励。没有用于从单子中提取值的通用接口。我们已经看到了 \code{IO} 单子的例子，它以从不暴露其内容而自豪。
+
+另一方面，余单子提供了从中提取单个值的方法。它不提供插入值的方法。所以如果你想把余单子看作一个容器，它总是预先填充了内容，并且它允许你窥视它。
+
+就像 Kleisli 箭头接受一个值并产生一些修饰后的结果——它用上下文修饰它——余 Kleisli 箭头接受一个值连同整个上下文并产生一个结果。它是\newterm{上下文计算}的体现。
+
+\section{积余单子}
+
+还记得 Reader 单子吗？我们引入它是为了解决实现需要访问某些只读环境 \code{e} 的计算的问题。这样的计算可以表示为以下形式的纯函数：
+
+\src{snippet06}
+我们使用柯里化将它们转化为 Kleisli 箭头：
+
+\src{snippet07}
+但请注意，这些函数已经具有余 Kleisli 箭头的形式。让我们将它们的参数调整为更方便的函子形式：
+
+\src{snippet08}
+我们可以通过使相同的环境对我们正在组合的箭头可用，轻松定义组合操作符：
+
+\src{snippet09}
+\code{extract} 的实现只是忽略环境：
+
+\src{snippet10}
+不足为奇的是，积余单子可以用来执行与 Reader 单子完全相同的计算。在某种程度上，环境的余单子实现更自然——它遵循“上下文中的计算”的精神。另一方面，单子带有 \code{do} 符号的方便语法糖。
+
+Reader 单子和积余单子之间的联系更深，这与 Reader 函子是积函子的右伴随这一事实有关。不过，一般来说，余单子涵盖了与单子不同的计算概念。我们稍后会看到更多例子。
+
+很容易将 \code{Product} 余单子推广到任意积类型，包括元组和记录。
+
+\section{剖析组合}
+
+继续对偶化的过程，我们可以继续对偶化单子的 bind 和 join。或者，我们可以重复我们用于单子的过程，在那里我们研究了鱼形操作符的解剖结构。这种方法似乎更有启发性。
+
+起点是认识到组合操作符必须产生一个余 Kleisli 箭头，它接受 \code{w a} 并产生一个 \code{c}。产生 \code{c} 的唯一方法是将第二个函数应用于类型为 \code{w b} 的参数：
+
+\src{snippet11}
+但是我们如何产生一个可以提供给 \code{g} 的类型为 \code{w b} 的值呢？我们手头有类型为 \code{w a} 的参数和函数 \code{f :: w a -> b}。解决方案是定义 bind 的对偶，称为 extend：
+
+\src{snippet12}
+使用 \code{extend} 我们可以实现组合：
+
+\src{snippet13}
+我们接下来能剖析 \code{extend} 吗？你可能会想说，为什么不直接将函数 \code{w a -> b} 应用于参数 \code{w a}，但你很快就会意识到你无法将结果 \code{b} 转换为 \code{w b}。记住，余单子不提供提升值的方法。在这一点上，在单子的类似构造中，我们使用了 \code{fmap}。我们在这里使用 \code{fmap} 的唯一方法是我们手头有类型为 \code{w (w a)} 的东西。如果我们只能将 \code{w a} 变成 \code{w (w a)}。而且，方便的是，这正是 \code{join} 的对偶。我们称之为 \code{duplicate}：
+
+\src{snippet14}
+所以，就像单子的定义一样，我们有三个等价的余单子定义：使用余 Kleisli 箭头、\code{extend} 或 \code{duplicate}。这是直接取自 \code{Control.Comonad} 库的 Haskell 定义：
+
+\src{snippet15}
+提供了根据 \code{duplicate} 实现 \code{extend} 的默认实现，反之亦然，所以你只需要覆盖其中一个。
+
+这些函数背后的直觉基于这样一个想法：一般来说，余单子可以被认为是一个充满类型为 \code{a} 的值的容器（积余单子只是一个值的特例）。有一个“当前”值的概念，可以通过 \code{extract} 轻松访问。余 Kleisli 箭头执行一些专注于当前值的计算，但它可以访问所有周围的值。想想康威的生命游戏。每个细胞包含一个值（通常只是 \code{True} 或 \code{False}）。对应于生命游戏的余单子将是一个专注于“当前”细胞的细胞网格。
+
+那么 \code{duplicate} 做什么呢？它接受一个余单子容器 \code{w a} 并产生一个容器的容器 \code{w (w a)}。这个想法是，这些容器中的每一个都专注于 \code{w a} 内部的不同 \code{a}。在生命游戏中，你会得到一个网格的网格，外部网格的每个细胞包含一个专注于不同细胞的内部网格。
+
+现在看看 \code{extend}。它接受一个余 Kleisli 箭头和一个充满 \code{a} 的余单子容器 \code{w a}。它将计算应用于所有这些 \code{a}，用 \code{b} 替换它们。结果是一个充满 \code{b} 的余单子容器。\code{extend} 通过将焦点从一个 \code{a} 移动到另一个 \code{a} 并依次对它们应用余 Kleisli 箭头来做到这一点。在生命游戏中，余 Kleisli 箭头将计算当前细胞的新状态。为此，它会查看其上下文——大概是它最近的邻居。\code{extend} 的默认实现说明了这个过程。首先我们调用 \code{duplicate} 来产生所有可能的焦点，然后我们将 \code{f} 应用于它们中的每一个。
+
+\section{流余单子}
+
+这种将焦点从容器的一个元素移动到另一个元素的过程最好用无限流的例子来说明。这样的流就像一个列表，只是它没有空构造函数：
+
+\src{snippet16}
+它平凡地是一个 \code{Functor}：
+
+\src{snippet17}
+流的焦点是它的第一个元素，所以这是 \code{extract} 的实现：
+
+\src{snippet18}
+\code{duplicate} 产生一个流的流，每个流都专注于不同的元素。
+
+\src{snippet19}
+第一个元素是原始流，第二个元素是原始流的尾部，第三个元素是它的尾部，依此类推，直到无穷。
+
+这是完整的实例：
+
+\src{snippet20}
+这是一种非常有函数式风格的看待流的方式。在命令式语言中，我们可能会从一个将流移动一个位置的方法 \code{advance} 开始。在这里，\code{duplicate} 一举产生所有移动后的流。Haskell 的惰性使这成为可能，甚至是可取的。当然，为了使 \code{Stream} 实用，我们也会实现 \code{advance} 的模拟：
+
+\src{snippet21}
+但它从来不是余单子接口的一部分。
+
+如果你有任何数字信号处理的经验，你会立即看到流的余 Kleisli 箭头只是一个数字滤波器，而 \code{extend} 产生一个过滤后的流。
+
+作为一个简单的例子，让我们实现移动平均滤波器。这是一个对流的 \code{n} 个元素求和的函数：
+
+\src{snippet22}
+这是计算流的前 \code{n} 个元素平均值的函数：
+
+\src{snippet23}
+部分应用的 \code{average n} 是一个余 Kleisli 箭头，所以我们可以将它 \code{extend} 到整个流上：
+
+\src{snippet24}
+结果是移动平均值的流。
+
+流是单向一维余单子的一个例子。它可以很容易地变成双向的或扩展到二维或更多维。
+
+\section{范畴论中的余单子}
+
+在范畴论中定义余单子是关于对偶性的直接练习。与单子一样，我们从自函子 $T$ 开始。定义单子的两个自然变换 $\eta$ 和 $\mu$ 对于余单子来说只是简单地反转了：
+\begin{align*}
+  \varepsilon & \Colon T \to I   \\
+  \delta      & \Colon T \to T^2
+\end{align*}
+这些变换的分量对应于 \code{extract} 和 \code{duplicate}。余单子定律是单子定律的镜像。这里没有什么大惊喜。
+
+然后是从伴随推导单子。对偶性反转了伴随：左伴随变成右伴随，反之亦然。而且，由于组合 $R \circ L$ 定义了一个单子，所以 $L \circ R$ 必须定义一个余单子。伴随的余单位元：
+\[\varepsilon \Colon L \circ R \to I\]
+确实就是我们在余单子定义中看到的同一个 $\varepsilon$——或者，在分量上，作为 Haskell 的 \code{extract}。我们也可以使用伴随的单位元：
+\[\eta \Colon I \to R \circ L\]
+在 $L \circ R$ 中间插入一个 $R \circ L$ 并产生 $L \circ R \circ L \circ R$。从 $T$ 制造 $T^2$ 定义了 $\delta$，这就完成了余单子的定义。
+
+我们也已经看到单子是一个幺半群。这个陈述的对偶将需要使用余幺半群，那么什么是余幺半群？作为单对象范畴的幺半群的原始定义并没有对偶成任何有趣的东西。当你反转所有自同态的方向时，你会得到另一个幺半群。然而，回想一下，在我们处理单子的方法中，我们使用了更一般的定义，即幺半群是幺半群范畴中的一个对象。该构造基于两个态射：
+\begin{align*}
+  \mu  & \Colon m \otimes m \to m \\
+  \eta & \Colon i \to m
+\end{align*}
+这些态射的反转在幺半群范畴中产生了一个余幺半群：
+\begin{align*}
+  \delta      & \Colon m \to m \otimes m \\
+  \varepsilon & \Colon m \to i
+\end{align*}
+可以在 Haskell 中编写余幺半群的定义：
+
+\src{snippet25}
+但这相当微不足道。显然 \code{destroy} 忽略了它的参数。
+
+\src{snippet26}
+\code{split} 只是一对函数：
+
+\src{snippet27}
+现在考虑与幺半群单位元定律对偶的余幺半群定律。
+
+\src{snippet28}
+这里，\code{lambda} 和 \code{rho} 分别是左和右单位子（参见\hyperref[monads-categorically]{幺半群范畴}的定义）。代入定义，我们得到：
+
+\src{snippet29}
+这证明了 \code{g = id}。同样，第二条定律展开为 \code{f = id}。总之：
+
+\src{snippet30}
+这表明在 Haskell 中（以及一般在范畴 $\Set$ 中），每个对象都是一个平凡的余幺半群。
+
+幸运的是，还有其他更有趣的幺半群范畴可以定义余幺半群。其中之一是自函子范畴。事实证明，就像单子是自函子范畴中的幺半群一样，
+
+\begin{quote}
+  余单子是自函子范畴中的余幺半群。
+\end{quote}
+
+\section{Store 余单子}
+
+余单子的另一个重要例子是状态单子的对偶。它被称为余状态（costate）余单子，或者或者称为存储（store）余单子。
+
+我们之前已经看到，状态单子是由定义指数的伴随生成的：
+\begin{align*}
+  L z & = z\times{}s      \\
+  R a & = s \Rightarrow a
+\end{align*}
+我们将使用相同的伴随来定义余状态余单子。余单子由组合 $L \circ R$ 定义：
+\[L (R a) = (s \Rightarrow a)\times{}s\]
+将其翻译成 Haskell，我们从左边的 \code{Product} 函子和右边的 \code{Reader} 函子之间的伴随开始。在 \code{Reader} 之后组合 \code{Product} 等价于以下定义：
+
+\src{snippet31}
+在对象 $a$ 处取的伴随的余单位元是态射：
+\[\varepsilon_a \Colon ((s \Rightarrow a)\times{}s) \to a\]
+或者，在 Haskell 符号中：
+
+\src{snippet32}
+这变成了我们的 \code{extract}：
+
+\src{snippet33}
+伴随的单位元：
+
+\src{snippet34}
+可以重写为部分应用的数据构造函数：
+
+\src{snippet35}
+我们将 $\delta$，或 \code{duplicate}，构造为水平组合：
+\begin{align*}
+  \delta & \Colon L \circ R \to L \circ R \circ L \circ R \\
+  \delta & = L \circ \eta \circ R
+\end{align*}
+我们必须将 $\eta$ 偷偷带过最左边的 $L$，即 \code{Product} 函子。这意味着用 $\eta$，或 \code{Store f}，作用于对的左分量（这就是 \code{Product} 的 \code{fmap} 所做的）。我们得到：
+
+\src{snippet36}
+（记住，在 $\delta$ 的公式中，$L$ 和 $R$ 代表恒等自然变换，其分量是恒等态射。）
+
+这是 \code{Store} 余单子的完整定义：
+
+\src{snippet37}
+你可以将 \code{Store} 的 \code{Reader} 部分视为使用类型 \code{s} 的元素作为键的 \code{a} 的广义容器。例如，如果 \code{s} 是 \code{Int}，\code{Reader Int a} 是 \code{a} 的无限双向流。\code{Store} 将此容器与键类型的值配对。例如，\code{Reader Int a} 与一个 \code{Int} 配对。在这种情况下，\code{extract} 使用此整数索引到无限流中。你可以将 \code{Store} 的第二个分量视为当前位置。
+
+继续这个例子，\code{duplicate} 创建一个新的由 \code{Int} 索引的无限流。这个流包含流作为其元素。特别是，在当前位置，它包含原始流。但是如果你使用其他 \code{Int}（正数或负数）作为键，你将获得定位在该新索引处的移位流。
+
+一般来说，你可以说服自己，当 \code{extract} 作用于 \code{duplicate} 过的 \code{Store} 时，它会产生原始的 \code{Store}（事实上，余单子的恒等律指出 \code{extract . duplicate = id}）。
+
+\code{Store} 余单子作为 \code{lens} 库的理论基础发挥着重要作用。从概念上讲，\code{Store s a} 余单子封装了使用类型 \code{s} 作为索引“聚焦”（像透镜一样）在数据类型 \code{a} 的特定子结构上的想法。特别是，以下类型的函数：
+
+\src{snippet38}
+等价于一对函数：
+
+\src{snippet39}
+如果 \code{a} 是积类型，\code{set} 可以实现为设置 \code{a} 内部类型 \code{s} 的字段，同时返回 \code{a} 的修改版本。同样，\code{get} 可以实现为从 \code{a} 读取 \code{s} 字段的值。我们将在下一节探讨这些想法。
+
+\section{挑战}
+
+\begin{enumerate}
+  \tightlist
+  \item
+        使用 \code{Store} 余单子实现康威的生命游戏。
+        提示：你为 \code{s} 选择什么类型？
+\end{enumerate}

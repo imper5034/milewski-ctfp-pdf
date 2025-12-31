@@ -1,0 +1,292 @@
+% !TEX root = ../../ctfp-print-zh.tex
+
+\lettrine[lhang=0.17]{我}{们已经看到了}两种组合类型的基本方法：使用积和余积。事实证明，日常编程中的许多数据结构都可以仅使用这两种机制来构建。这一事实具有重要的实际意义。数据结构的许多属性是可组合的。例如，如果你知道如何比较基本类型的值是否相等，并且你知道如何将这些比较推广到积和余积类型，你就可以自动推导复合类型的相等运算符。在 Haskell 中，你可以为大部分复合类型自动推导相等、比较、字符串转换等。
+
+让我们仔细看看编程中出现的积类型和和类型。
+
+\section{积类型}
+
+编程语言中两种类型的积的规范实现是配对（pair）。在 Haskell 中，配对是一个原始类型构造器；在 C++ 中，它是标准库中定义的一个相对复杂的模板。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{images/pair.jpg}
+\end{figure}
+
+\noindent
+配对不是严格可交换的：配对 \code{(Int, Bool)} 不能替代配对 \code{(Bool, Int)}，即使它们携带相同的信息。然而，它们在同构意义下是可交换的——同构由 \code{swap} 函数给出（它是其自身的逆）：
+
+\src{snippet01}
+你可以认为这两个配对只是使用不同的格式来存储相同的数据。这就像大端序与小端序。
+
+你可以通过将配对嵌套在配对中来将任意数量的类型组合成积，但有一种更简单的方法：嵌套配对等价于元组（tuple）。这是嵌套配对的不同方式是同构的这一事实的结果。如果你想按顺序将三种类型 \code{a}、\code{b} 和 \code{c} 组合成积，你可以用两种方式做到：
+
+\src{snippet02}
+
+或者
+\src{snippet03}
+这些类型是不同的——你不能将一个传递给期望另一个的函数——但它们的元素是一一对应的。有一个函数将一个映射到另一个：
+
+\src{snippet04}
+并且这个函数是可逆的：
+
+\src{snippet05}
+所以它是一个同构。这些只是重新打包相同数据的不同方式。
+
+你可以将积类型的创建解释为类型上的二元运算。从这个角度来看，上述同构看起来非常像我们在幺半群中看到的结合律：
+\[(a * b) * c = a * (b * c)\]
+除了在幺半群的情况下，组合积的两种方式是相等的，而在这里它们只是“在同构意义下”相等。
+
+如果我们可以接受同构，并且不坚持严格相等，我们可以更进一步，证明单元类型 \code{()} 是积的单位元，就像 1 是乘法的单位元一样。确实，某种类型 \code{a} 的值与单元的配对不会增加任何信息。类型：
+
+\src{snippet06}
+同构于 \code{a}。这是同构：
+
+\src{snippet07}
+
+\src{snippet08}
+这些观察可以通过说 $\Set$（集合范畴）是一个\newterm{幺半范畴}（monoidal category）来形式化。这是一个也是幺半群的范畴，在这个意义上你可以相乘对象（这里是取它们的笛卡尔积）。我将在未来更多地讨论幺半范畴，并给出完整的定义。
+
+在 Haskell 中有一种更通用的定义积类型的方法——特别是，正如我们很快将看到的，当它们与和类型结合时。它使用带有多个参数的命名构造器。例如，配对可以替代地定义为：
+
+\src{snippet09}
+在这里，\code{Pair a b} 是由另外两种类型 \code{a} 和 \code{b} 参数化的类型的名称；而 \code{P} 是数据构造器的名称。你通过将两种类型传递给 \code{Pair} 类型构造器来定义配对类型。你通过将两个适当类型的值传递给构造器 \code{P} 来构造配对值。例如，让我们将值 \code{stmt} 定义为 \code{String} 和 \code{Bool} 的配对：
+
+\src{snippet10}
+第一行是类型签名。它使用类型构造器 \code{Pair}，用 \code{String} 和 \code{Bool} 替换 \code{Pair} 的通用定义中的 \code{a} 和 \code{b}。第二行通过将具体的字符串和具体的布尔值传递给数据构造器 \code{P} 来定义实际值。类型构造器用于构造类型；数据构造器用于构造值。
+
+由于 Haskell 中类型和数据构造器的命名空间是分开的，你经常会看到两者使用相同的名称，如：
+
+\src{snippet11}
+如果你眯着眼睛看，你甚至可以将内置的配对类型视为这种声明的一种变体，其中名称 \code{Pair} 被替换为二元运算符 \code{(,)}。实际上，你可以像使用任何其他命名构造器一样使用 \code{(,)} 并使用前缀表示法创建配对：
+
+\src{snippet12}
+同样，你可以使用 \code{(,,)} 来创建三元组，依此类推。
+
+除了使用通用配对或元组，你还可以定义特定的命名积类型，如：
+
+\src{snippet13}
+这只是 \code{String} 和 \code{Bool} 的积，但它有自己的名称和构造器。这种声明风格的优点是你可以定义许多具有相同内容但含义和功能不同的类型，并且它们不能相互替代。
+
+使用元组和多参数构造器进行编程可能会变得混乱且容易出错——跟踪哪个组件代表什么。给组件命名通常更可取。带有命名字段的积类型在 Haskell 中称为\newterm{记录}（record），在 C 中称为 \code{struct}。
+
+\section{记录}
+
+让我们看一个简单的例子。我们要通过组合两个字符串（名称和符号）和一个整数（原子序数）到一个数据结构中来描述化学元素。我们可以使用元组 \code{(String, String, Int)} 并记住哪个组件代表什么。我们将通过模式匹配提取组件，就像在这个检查元素的符号是否是其名称的前缀（如 \textbf{He} 是 \textbf{Helium} 的前缀）的函数中一样：
+
+\src{snippet14}
+这段代码容易出错，并且难以阅读和维护。定义一个记录要好得多：
+
+\src{snippet15}
+这两种表示是同构的，正如这两个互为逆的转换函数所证明的那样：
+
+\src{snippet16}
+
+\src{snippet17}
+注意，记录字段的名称也用作访问这些字段的函数。例如，\code{atomicNumber e} 从 \code{e} 中检索 \code{atomicNumber} 字段。我们将 \code{atomicNumber} 用作类型的函数：
+
+\src{snippet18}
+使用 \code{Element} 的记录语法，我们的函数 \code{startsWithSymbol} 变得更具可读性：
+
+\src{snippet19}
+我们甚至可以使用 Haskell 的技巧，通过用反引号包围函数 \code{isPrefixOf} 将其转换为中缀运算符，使其读起来几乎像一个句子：
+
+\src{snippet20}
+在这种情况下可以省略括号，因为中缀运算符的优先级低于函数调用。
+
+\section{和类型}
+
+就像集合范畴中的积产生积类型一样，余积产生和类型。Haskell 中和类型的规范实现是：
+
+\src{snippet21}
+像配对一样，\code{Either} 是可交换的（在同构意义下），可以嵌套，并且嵌套顺序无关紧要（在同构意义下）。所以我们可以，例如，定义等价于三元组的和：
+
+\src{snippet22}
+等等。
+
+事实证明，$\Set$ 关于余积也是一个（对称）幺半范畴。二元运算的角色由不交和扮演，单位元的角色由初始对象扮演。在类型方面，我们有 \code{Either} 作为幺半运算符，\code{Void}（无人居住的类型）作为其中性元素。你可以把 \code{Either} 看作加号，把 \code{Void} 看作零。确实，将 \code{Void} 加到和类型中不会改变其内容。例如：
+
+\src{snippet23}
+同构于 \code{a}。这是因为没有办法构造这种类型的 \code{Right} 版本——没有 \code{Void} 类型的值。\code{Either a Void} 的唯一居民是使用 \code{Left} 构造器构造的，它们只是封装了一个 \code{a} 类型的值。所以，符号上，$a + 0 = a$。
+
+和类型在 Haskell 中非常常见，但它们的 C++ 等价物，联合（union）或变体（variant），则不太常见。这有几个原因。
+
+首先，最简单的和类型只是枚举，在 C++ 中使用 \code{enum} 实现。Haskell 和类型：
+
+\src{snippet24}
+的等价物是 C++ 的：
+
+\begin{snip}{cpp}
+enum { Red, Green, Blue };
+\end{snip}
+一个更简单的和类型：
+
+\src{snippet25}
+是 C++ 中的原始 \code{bool}。
+
+编码值的存在或缺失的简单和类型在 C++ 中有各种实现，使用特殊的技巧和“不可能”的值，如空字符串、负数、空指针等。这种可选性，如果是故意的，在 Haskell 中使用 \code{Maybe} 类型表示：
+
+\src{snippet26}
+\code{Maybe} 类型是两种类型的和。如果你将两个构造器分成单独的类型，你可以看到这一点。第一个看起来像这样：
+
+\src{snippet27}
+这是一个名为 \code{Nothing} 的值的枚举。换句话说，它是一个单元素集，等价于单元类型 \code{()}。第二部分：
+
+\src{snippet28}
+只是类型 \code{a} 的封装。我们可以将 \code{Maybe} 编码为：
+
+\src{snippet29}
+更复杂的和类型通常在 C++ 中使用指针伪造。指针可以为空，也可以指向特定类型的值。例如，Haskell 列表类型，可以定义为（递归）和类型：
+
+\src{snippet30}
+可以使用空指针技巧来实现空列表，从而转换为 C++：
+
+\begin{snip}{cpp}
+template<class A>
+class List {
+    Node<A> * _head;
+public:
+    List() : _head(nullptr) {} // Nil
+    List(A a, List<A> l)       // Cons
+      : _head(new Node<A>(a, l))
+    {}
+};
+\end{snip}
+注意，两个 Haskell 构造器 \code{Nil} 和 \code{Cons} 被转换为两个具有类似参数的重载 \code{List} 构造器（对于 \code{Nil} 没有参数；对于 \code{Cons} 有一个值和一个列表）。\code{List} 类不需要标签来区分和类型的两个组件。相反，它使用特殊的 \code{nullptr} 值作为 \code{\_head} 来编码 \code{Nil}。
+
+然而，Haskell 和 C++ 类型之间的主要区别在于 Haskell 数据结构是不可变的。如果你使用一个特定的构造器创建一个对象，该对象将永远记住使用了哪个构造器以及传递给它的参数是什么。所以作为 \code{Just "energy"} 创建的 \code{Maybe} 对象永远不会变成 \code{Nothing}。同样，空列表将永远为空，三个元素的列表将始终具有相同的三个元素。
+
+正是这种不可变性使得构造是可逆的。给定一个对象，你总是可以将它拆解成用于构造它的部分。这种解构是通过模式匹配完成的，它重用构造器作为模式。构造器参数（如果有）被变量（或其他模式）替换。
+
+\code{List} 数据类型有两个构造器，所以任意 \code{List} 的解构使用对应于那些构造器的两个模式。一个匹配空的 \code{Nil} 列表，另一个匹配 \code{Cons} 构造的列表。例如，这是 \code{List} 上一个简单函数的定义：
+
+\src{snippet31}
+\code{maybeTail} 定义的第一部分使用 \code{Nil} 构造器作为模式并返回 \code{Nothing}。第二部分使用 \code{Cons} 构造器作为模式。它用通配符替换第一个构造器参数，因为我们对它不感兴趣。第二个参数绑定到变量 \code{t}（我会称这些东西为变量，尽管严格来说，它们从不变化：一旦绑定到一个表达式，变量就永远不会改变）。返回值是 \code{Just t}。现在，根据你的 \code{List} 是如何创建的，它将匹配其中一个子句。如果它是使用 \code{Cons} 创建的，传递给它的两个参数将被检索（第一个被丢弃）。
+
+更复杂的和类型在 C++ 中使用多态类层次结构实现。具有共同祖先的一族类可以被理解为一个变体类型，其中虚函数表（vtable）充当隐藏标签。在 Haskell 中通过模式匹配构造器并调用专门代码来完成的事情，在 C++ 中是通过基于 vtable 指针分派对虚函数的调用来完成的。
+
+你很少会看到 \code{union} 在 C++ 中用作和类型，因为对可以放入联合的内容有严格的限制。你甚至不能将 \code{std::string} 放入联合中，因为它有复制构造器。
+
+\section{类型代数}
+
+单独来看，积类型和和类型可以用来定义各种有用的数据结构，但真正的力量来自两者的结合。我们再次调用了组合的力量。
+
+让我们总结一下到目前为止我们发现的内容。我们已经看到了类型系统背后的两个可交换幺半群结构：我们有以 \code{Void} 为中性元素的和类型，以及以单元类型 \code{()} 为中性元素的积类型。我们想把它们看作类似于加法和乘法。在这个类比中，\code{Void} 对应于零，单元 \code{()} 对应于一。
+
+让我们看看我们可以将这个类比延伸多远。例如，乘以零会得到零吗？换句话说，一个分量为 \code{Void} 的积类型同构于 \code{Void} 吗？例如，是否可能创建一个，比如说 \code{Int} 和 \code{Void} 的配对？
+
+要创建一个配对，你需要两个值。虽然你可以很容易地拿出一个整数，但没有 \code{Void} 类型的值。因此，对于任何类型 \code{a}，类型 \code{(a, Void)} 是无人居住的——没有值——因此等价于 \code{Void}。换句话说，$a \times 0 = 0$。
+
+另一件连接加法和乘法的事情是分配律：
+\[a \times (b + c) = a \times b + a \times c\]
+它对积类型和和类型也成立吗？是的，它成立——像往常一样，在同构意义下。左边对应于类型：
+
+\src{snippet32}
+右边对应于类型：
+
+\src{snippet33}
+这是将它们单向转换的函数：
+
+\src{snippet34}
+这是反向转换的函数：
+
+\src{snippet35}
+\code{case of} 子句用于函数内部的模式匹配。每个模式后面跟着一个箭头和当模式匹配时要计算的表达式。例如，如果你用值：
+
+\src{snippet36}
+调用 \code{prodToSum}，\code{case e of} 中的 \code{e} 将等于 \code{Left "Hi!"}。它将匹配模式 \code{Left y}，用 \code{"Hi!"} 替换 \code{y}。由于 \code{x} 已经匹配到 \code{2}，\code{case of} 子句的结果，以及整个函数，将是 \code{Left (2, "Hi!")}，正如预期的那样。
+
+我不打算证明这两个函数互为逆，但如果你仔细想想，它们必须是！它们只是简单地重新打包两个数据结构的内容。它是相同的数据，只是格式不同。
+
+数学家对两个这样交织的幺半群有一个名字：它被称为\newterm{半环}（semiring）。它不是一个完整的\newterm{环}（ring），因为我们不能定义类型的减法。这就是为什么半环有时被称为 \newterm{rig}，这是“没有 \emph{n} 的 ring”（负数 negative）的双关语。但除此之外，我们可以通过将关于，比如说自然数（构成一个 rig）的陈述翻译成关于类型的陈述来获得很多好处。这是一个包含一些感兴趣条目的翻译表：
+
+\begin{longtable}[]{@{}ll@{}}
+  \toprule
+  数字         & 类型\tabularnewline
+  \midrule
+  \endhead
+  $0$          & \code{Void}\tabularnewline
+  $1$          & \code{()}\tabularnewline
+  $a + b$      & \code{data Either a b = Left a | Right b}\tabularnewline
+  $a \times b$ & \code{(a, b)} 或 \code{data Pair a b = Pair a b}\tabularnewline
+  $2 = 1 + 1$  & \code{data Bool = True | False}\tabularnewline
+  $1 + a$      & \code{data Maybe a = Nothing | Just a}\tabularnewline
+  \bottomrule
+\end{longtable}
+
+\noindent
+列表类型非常有趣，因为它是作为方程的解定义的。我们正在定义的类型出现在方程的两边：
+
+\src{snippet37}
+如果我们做通常的替换，并且用 \code{x} 替换 \code{List a}，我们得到方程：
+
+\begin{Verbatim}
+  x = 1 + a * x
+\end{Verbatim}
+我们不能使用传统的代数方法求解它，因为我们不能减去或除以类型。但我们可以尝试一系列替换，我们不断用 \code{(1 + a*x)} 替换右边的 \code{x}，并使用分配律。这导致以下序列：
+
+\begin{Verbatim}
+  x = 1 + a*x
+  x = 1 + a*(1 + a*x) = 1 + a + a*a*x
+  x = 1 + a + a*a*(1 + a*x) = 1 + a + a*a + a*a*a*x
+  ...
+  x = 1 + a + a*a + a*a*a + a*a*a*a...
+\end{Verbatim}
+我们最终得到积（元组）的无限和，可以解释为：列表要么是空的，\code{1}；要么是单元素，\code{a}；要么是配对，\code{a*a}；要么是三元组，\code{a*a*a}；等等……嗯，这正是列表——一串 \code{a}！
+
+关于列表还有很多内容，我们在学习了函子和不动点之后会回到它们和其他递归数据结构。
+
+用符号变量求解方程——这就是代数！这就是这些类型名称的由来：代数数据类型。
+
+最后，我应该提到类型代数的一个非常重要的解释。注意，两种类型 \code{a} 和 \code{b} 的积必须包含类型 \code{a} 的值\emph{和}类型 \code{b} 的值，这意味着两种类型都必须是有人居住的。另一方面，两种类型的和包含类型 \code{a} 的值\emph{或}类型 \code{b} 的值，所以只要其中一个是有人居住的就足够了。逻辑\emph{与}和\emph{或}也形成一个半环，它也可以映射到类型论中：
+
+\begin{longtable}[]{@{}ll@{}}
+  \toprule
+  逻辑                 & 类型\tabularnewline
+  \midrule
+  \endhead
+  $\mathit{false}$     & \code{Void}\tabularnewline
+  $\mathit{true}$      & \code{()}\tabularnewline
+  $a \mathbin{||} b$   & \code{data Either a b = Left a | Right b}\tabularnewline
+  $a \mathbin{\&\&} b$ & \code{(a, b)}\tabularnewline
+  \bottomrule
+\end{longtable}
+
+\noindent
+这个类比更深，是逻辑和类型论之间 Curry-Howard 同构的基础。当我们讨论函数类型时，我们会回到它。
+
+\section{挑战}
+
+\begin{enumerate}
+  \tightlist
+  \item
+        展示 \code{Maybe a} 和 \code{Either () a} 之间的同构。
+  \item
+        这是 Haskell 中定义的一个和类型：
+
+        \begin{snip}{haskell}
+data Shape = Circle Float
+           | Rect Float Float
+\end{snip}
+        当我们想定义一个像 \code{area} 这样作用于 \code{Shape} 的函数时，我们通过对两个构造器进行模式匹配来做到这一点：
+
+        \begin{snip}{haskell}
+area :: Shape -> Float
+area (Circle r) = pi * r * r
+area (Rect d h) = d * h
+\end{snip}
+        在 C++ 或 Java 中将 \code{Shape} 实现为接口，并创建两个类：\code{Circle} 和 \code{Rect}。将 \code{area} 实现为虚函数。
+  \item
+        继续上一个例子：我们可以很容易地添加一个新函数 \code{circ} 来计算 \code{Shape} 的周长。我们可以在不触及 \code{Shape} 定义的情况下做到这一点：
+
+        \begin{snip}{haskell}
+circ :: Shape -> Float
+circ (Circle r) = 2.0 * pi * r
+circ (Rect d h) = 2.0 * (d + h)
+\end{snip}
+        将 \code{circ} 添加到你的 C++ 或 Java 实现中。你必须触及原始代码的哪些部分？
+  \item
+        继续深入：向 \code{Shape} 添加一个新形状 \code{Square}，并进行所有必要的更新。在 Haskell 与 C++ 或 Java 中，你必须触及哪些代码？（即使你不是 Haskell 程序员，修改也应该非常明显。）
+  \item
+        证明 $a + a = 2 \times a$ 对类型成立（在同构意义下）。记住，根据我们的翻译表，$2$ 对应于 \code{Bool}。
+\end{enumerate}

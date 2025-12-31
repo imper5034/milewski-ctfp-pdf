@@ -1,0 +1,319 @@
+% !TEX root = ../../ctfp-print.tex
+
+\lettrine[lhang=0.17]{到}{目前为止}我一直略过了函数类型的含义。函数类型与其他类型不同。
+
+以 \code{Integer} 为例：它只是一个整数集合。\code{Bool} 是一个双元素集合。但是函数类型 $a\to b$ 不止于此：它是对象 $a$ 和 $b$ 之间的态射集合。两个对象之间的态射集合在任何范畴中都称为同态集（hom-set）。碰巧的是，在范畴 $\Set$ 中，每个同态集本身就是同一范畴中的一个对象——因为它毕竟是一个\emph{集合}。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{images/set-hom-set.jpg}
+  \caption{Set 中的同态集只是一个集合}
+\end{figure}
+
+\noindent
+对于其他范畴，情况并非如此，其中的同态集在范畴外部。它们甚至被称为\emph{外部}同态集。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.35\textwidth]{images/hom-set.jpg}
+  \caption{范畴 C 中的同态集是一个外部集合}
+\end{figure}
+
+\noindent
+正是范畴 $\Set$ 的自指性质使得函数类型变得特殊。但是有一种方法，至少在某些范畴中，可以构造表示同态集的对象。这样的对象称为\newterm{内部}同态集。
+
+\section{泛构造}
+
+让我们暂时忘记函数类型是集合，并尝试从头开始构造一个函数类型，或者更一般地说，一个内部同态集。像往常一样，我们将从 $\Set$ 范畴中获取线索，但小心避免使用集合的任何属性，以便该构造自动适用于其他范畴。
+
+函数类型可以被认为是一个复合类型，因为它与参数类型和结果类型有关。我们已经看到了复合类型的构造——那些涉及对象之间关系的构造。我们使用泛构造定义了\hyperref[products-and-coproducts]{积和余积类型}。我们可以使用相同的技巧来定义函数类型。我们需要一个涉及三个对象的模式：我们正在构造的函数类型、参数类型和结果类型。
+
+连接这三种类型的明显模式称为\newterm{函数应用}或\newterm{求值}。给定一个函数类型的候选者，让我们称之为 $z$（注意，如果我们不在范畴 $\Set$ 中，这只是一个像任何其他对象一样的对象），以及参数类型 $a$（一个对象），应用将这对映射到结果类型 $b$（一个对象）。我们有三个对象，其中两个是固定的（代表参数类型和结果类型的对象）。
+
+我们还有应用，这是一个映射。我们如何将此映射合并到我们的模式中？如果我们被允许查看对象内部，我们可以将函数 $f$（$z$ 的一个元素）与参数 $x$（$a$ 的一个元素）配对，并将其映射到 $f x$（$f$ 对 $x$ 的应用，它是 $b$ 的一个元素）。
+
+\begin{figure}[H]
+  \centering\includegraphics[width=0.35\textwidth]{images/functionset.jpg}
+  \caption{在 Set 中，我们可以从函数集 $z$ 中选取一个函数 $f$，并从集合（类型）$a$ 中选取一个参数 $x$。我们在集合（类型）$b$ 中得到一个元素 $f x$。}
+\end{figure}
+
+\noindent
+但是，与其处理单个对 $(f, x)$，我们不妨谈论函数类型 $z$ 和参数类型 $a$ 的整个\emph{积}。积 $z\times{}a$ 是一个对象，我们可以选择一个从该对象到 $b$ 的箭头 $g$ 作为我们的应用态射。在 $\Set$ 中，$g$ 将是将每对 $(f, x)$ 映射到 $f x$ 的函数。
+
+所以这就是模式：两个对象 $z$ 和 $a$ 的积通过态射 $g$ 连接到另一个对象 $b$。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/functionpattern.jpg}
+  \caption{作为泛构造起点的对象和态射模式}
+\end{figure}
+
+\noindent
+这个模式是否足够具体，可以使用泛构造挑出函数类型？并非在每个范畴中都是如此。但在我们感兴趣的范畴中是这样。还有一个问题：是否可以在不先定义积的情况下定义函数对象？有些范畴没有积，或者并非所有对象对都有积。答案是否定的：如果没有积类型，就没有函数类型。当我们稍后讨论指数时，我们会回到这一点。
+
+让我们回顾一下泛构造。我们从对象和态射的模式开始。那是我们不精确的查询，它通常会产生大量的匹配。特别是在 $\Set$ 中，几乎所有东西都连接到所有东西。我们可以取任何对象 $z$，形成它与 $a$ 的积，并且会有一个从它到 $b$ 的函数（除非 $b$ 是空集）。
+
+那是我们应用秘密武器的时候：排名。这通常是通过要求候选对象之间存在唯一的映射来完成的——这种映射以某种方式分解我们的构造。在我们的例子中，我们将规定 $z$ 连同从 $z \times a$ 到 $b$ 的态射 $g$ \emph{优于}其他某个具有其自己应用 $g'$ 的 $z'$，当且仅当存在从 $z'$ 到 $z$ 的唯一映射 $h$，使得 $g'$ 的应用通过 $g$ 的应用分解。（提示：在看图的同时阅读这句话。）
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/functionranking.jpg}
+  \caption{在函数对象的候选者之间建立排名}
+\end{figure}
+
+\noindent
+现在这是棘手的部分，也是我把这个特定的泛构造推迟到现在的的主要原因。给定态射 $h \Colon z'\to z$，我们想要闭合同时具有 $z'$ 和 $z$ 与 $a$ 交叉的图。给定从 $z'$ 到 $z$ 的映射 $h$，我们真正需要的是从 $z' \times a$ 到 $z \times a$ 的映射。现在，在讨论了\hyperref[functoriality]{积的函子性}之后，我们知道该怎么做了。因为积本身是一个函子（更准确地说是自双函子），所以可以提升态射对。换句话说，我们不仅可以定义对象的积，还可以定义态射的积。
+
+由于我们不触及积 $z' \times a$ 的第二个分量，我们将提升态射对 $(h, \id)$，其中 $\id$ 是 $a$ 上的恒等态射。
+
+所以，这是我们如何从另一个应用 $g'$ 中分解出一个应用 $g$：
+\[g' = g \circ (h \times \id)\]
+这里的关键是积对态射的作用。
+
+泛构造的第三部分是选择普遍最好的对象。让我们把这个对象称为 $a \Rightarrow b$（把它看作一个对象的符号名称，不要与 Haskell 类型类约束混淆——我稍后会讨论命名它的不同方式）。这个对象带有它自己的应用——一个从 $(a \Rightarrow b) \times a$ 到 $b$ 的态射——我们将称之为 $\mathit{eval}$。如果任何其他函数对象的候选者都可以唯一地映射到它，使得其应用态射 $g$ 通过 $\mathit{eval}$ 分解，那么对象 \code{$a \Rightarrow b$} 就是最好的。根据我们的排名，这个对象比任何其他对象都好。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/universalfunctionobject.jpg}
+  \caption{泛函数对象的定义。这与上面的图相同，但现在对象 $a \Rightarrow b$ 是\emph{泛}的。}
+\end{figure}
+
+\noindent
+形式上：
+
+\begin{longtable}[]{@{}l@{}}
+  \toprule
+  \begin{minipage}[t]{0.97\columnwidth}\raggedright\strut
+    从 $a$ 到 $b$ 的\emph{函数对象}是对象 $a \Rightarrow b$ 连同态射
+    \[\mathit{eval} \Colon ((a \Rightarrow b) \times a) \to b\]
+    使得对于任何其他具有态射
+    \[g \Colon z \times a \to b\]
+    的对象 $z$，存在唯一的态射
+    \[h \Colon z \to (a \Rightarrow b)\]
+    使得 $g$ 通过 $\mathit{eval}$ 分解：
+    \[g = \mathit{eval} \circ (h \times \id)\]
+  \end{minipage}\tabularnewline
+  \bottomrule
+\end{longtable}
+
+\noindent
+当然，不能保证对于给定范畴中的任何对象对 $a$ 和 $b$，这样的对象 $a \Rightarrow b$ 都存在。但在 $\Set$ 中总是存在的。此外，在 $\Set$ 中，这个对象同构于同态集 $\Set(a, b)$。
+
+这就是为什么在 Haskell 中，我们将函数类型 \code{a -> b} 解释为范畴函数对象 $a \Rightarrow b$。
+
+\section{柯里化}
+
+让我们再看一遍函数对象的所有候选者。然而，这一次，让我们把态射 $g$ 想象成两个变量 $z$ 和 $a$ 的函数。
+\[g \Colon z \times a \to b\]
+作为来自积的态射，它最接近于两个变量的函数。特别是在 $\Set$ 中，$g$ 是来自值对的函数，一个来自集合 $z$，一个来自集合 $a$。
+
+另一方面，泛性质告诉我们，对于每个这样的 $g$，都有一个唯一的态射 $h$ 将 $z$ 映射到函数对象 $a \Rightarrow b$。
+\[h \Colon z \to (a \Rightarrow b)\]
+在 $\Set$ 中，这只是意味着 $h$ 是一个函数，它接受一个类型为 $z$ 的变量并返回一个从 $a$ 到 $b$ 的函数。这使得 $h$ 成为一个高阶函数。因此，泛构造建立了两个变量的函数与返回函数的一个变量的函数之间的一一对应关系。这种对应关系称为\newterm{柯里化}（currying），$h$ 称为 $g$ 的柯里化版本。
+
+这种对应关系是一一对应的，因为给定任何 $g$，都有一个唯一的 $h$，并且给定任何 $h$，你总是可以使用以下公式重新创建双参数函数 $g$：
+\[g = \mathit{eval} \circ (h \times \id)\]
+函数 $g$ 可以称为 $h$ 的\emph{反柯里化}版本。
+
+柯里化本质上内置于 Haskell 的语法中。返回函数的函数：
+
+\src{snippet01}
+通常被认为是两个变量的函数。这就是我们阅读无括号签名的方式：
+
+\src{snippet02}
+这种解释在我们定义多参数函数的方式中是显而易见的。例如：
+
+\src{snippet03}
+同一个函数可以写成返回函数的单参数函数——一个 lambda：
+
+\src{snippet04}
+这两个定义是等价的，并且任何一个都可以部分应用于仅一个参数，产生一个单参数函数，如：
+
+\src{snippet05}
+严格来说，两个变量的函数是接受一对（积类型）的函数：
+
+\src{snippet06}
+在两种表示之间转换是微不足道的，执行此操作的两个（高阶）函数不出所料地称为 \code{curry} 和 \code{uncurry}：
+
+\src{snippet07}
+和
+
+\src{snippet08}
+请注意，\code{curry} 是函数对象泛构造的\emph{分解器}（factorizer）。如果以这种形式重写它，这一点尤其明显：
+
+\src{snippet09}
+（提醒一下：分解器从候选者产生分解函数。）
+
+在非函数式语言中，如 C++，柯里化是可能的，但并非微不足道。你可以将 C++ 中的多参数函数视为对应于接受元组的 Haskell 函数（尽管为了使事情更加混乱，在 C++ 中你可以定义接受显式 \code{std::tuple} 的函数，以及可变参数函数和接受初始化列表的函数）。
+
+你可以使用模板 \code{std::bind} 部分应用 C++ 函数。例如，给定两个字符串的函数：
+
+\begin{snip}{cpp}
+std::string catstr(std::string s1, std::string s2) {
+    return s1 + s2;
+}
+\end{snip}
+你可以定义一个字符串的函数：
+
+\begin{snip}{cpp}
+using namespace std::placeholders;
+
+auto greet = std::bind(catstr, "Hello ", _1);
+std::cout << greet("Haskell Curry");
+\end{snip}
+Scala 比 C++ 或 Java 更具函数式，介于两者之间。如果你预计你定义的函数将被部分应用，你可以用多个参数列表定义它：
+
+\begin{snip}{cpp}
+def catstr(s1: String)(s2: String) = s1 + s2
+\end{snip}
+当然，这需要库编写者具有一定的远见或预知能力。
+
+\section{指数}
+
+在数学文献中，函数对象，或两个对象 $a$ 和 $b$ 之间的内部同态对象，通常称为\newterm{指数}（exponential）并表示为 $b^{a}$。注意参数类型在指数中。这种表示法起初可能看起来很奇怪，但如果你考虑函数和积之间的关系，它就非常有意义。我们已经看到我们必须在内部同态对象的泛构造中使用积，但联系比这更深。
+
+当你考虑有限类型——具有有限数量值的类型，如 \code{Bool}、\code{Char}，甚至 \code{Int} 或 \code{Double}——之间的函数时，这一点最为明显。这些函数，至少在原则上，可以完全记忆化或转化为要查找的数据结构。这就是函数（即态射）与函数类型（即对象）之间等价性的本质。
+
+例如，来自 \code{Bool} 的（纯）函数完全由一对值指定：一个对应于 \code{False}，一个对应于 \code{True}。从 \code{Bool} 到（比如说）\code{Int} 的所有可能函数的集合是所有 \code{Int} 对的集合。这与积 \code{Int} \times{} \code{Int} 相同，或者，在符号上稍微有点创意，\code{Int}\textsuperscript{2}。
+
+再举一个例子，让我们看看 C++ 类型 \code{char}，它包含 256 个值（Haskell \code{Char} 更大，因为 Haskell 使用 Unicode）。C++ 标准库中有几个函数通常使用查找表实现。像 \code{isupper} 或 \code{isspace} 这样的函数是使用表实现的，这些表等价于 256 个布尔值的元组。元组是积类型，所以我们处理的是 256 个布尔值的积：\code{bool \times{} bool \times{} bool \times{} ... \times{} bool}。我们从算术中知道，迭代积定义了幂。如果你将 \code{bool} 乘以自身 256（或 \code{char}）次，你会得到 \code{bool} 的 \code{char} 次方，或 \code{bool}\textsuperscript{\code{char}}。
+
+定义为 256 元组 \code{bool} 的类型中有多少个值？正好是 $2^{256}$。这也是从 \code{char} 到 \code{bool} 的不同函数的数量，每个函数对应一个唯一的 256 元组。你可以类似地计算出从 \code{bool} 到 \code{char} 的函数数量是 $256^{2}$，依此类推。函数类型的指数表示法在这些情况下非常有意义。
+
+我们可能不想完全记忆化从 \code{int} 或 \code{double} 出发的函数。但是函数和数据类型之间的等价性，即使并不总是实用的，也是存在的。还有无限类型，例如列表、字符串或树。对来自这些类型的函数进行急切记忆化将需要无限的存储空间。但是 Haskell 是一种惰性语言，所以惰性求值（无限）数据结构和函数之间的界限是模糊的。这种函数与数据的对偶性解释了 Haskell 函数类型与范畴指数对象的认同——这更符合我们对\emph{数据}的看法。
+
+\section{笛卡尔闭范畴}
+
+虽然我将继续使用集合范畴作为类型和函数的模型，但值得一提的是，有一个更大的范畴家族可以用于此目的。这些范畴称为\newterm{笛卡尔闭}（Cartesian closed）范畴，$\Set$ 只是此类范畴的一个例子。
+
+笛卡尔闭范畴必须包含：
+
+\begin{enumerate}
+  \tightlist
+  \item
+        终端对象，
+  \item
+        任何对象对的积，以及
+  \item
+        任何对象对的指数。
+\end{enumerate}
+如果你将指数视为迭代积（可能是无限次），那么你可以将笛卡尔闭范畴视为支持任意元数积的范畴。特别是，终端对象可以被认为是零个对象的积——或对象的零次幂。
+
+从计算机科学的角度来看，笛卡尔闭范畴的有趣之处在于它们为简单类型 lambda 演算提供了模型，而简单类型 lambda 演算构成了所有类型化编程语言的基础。
+
+终端对象和积有它们的对偶：初始对象和余积。一个也支持这两个对象，并且其中积可以分布在余积上的笛卡尔闭范畴
+\begin{gather*}
+  a \times (b + c) = a \times b + a \times c \\
+  (b + c) \times a = b \times a + c \times a
+\end{gather*}
+称为\newterm{双笛卡尔闭}（bicartesian closed）范畴。我们将在下一节看到，双笛卡尔闭范畴（$\Set$ 是其中的主要例子）具有一些有趣的性质。
+
+\section{指数和代数数据类型}
+
+将函数类型解释为指数非常符合代数数据类型的方案。事实证明，高中代数中关于数字零和一、和、积和指数的所有基本恒等式，在任何双笛卡尔闭范畴中，对于初始对象和终端对象、余积、积和指数，几乎都保持不变。我们还没有工具来证明它们（例如伴随或米田引理），但我还是会在这里列出它们，作为宝贵直觉的来源。
+
+\subsection{零次幂}
+
+\[a^{0} = 1\]
+在范畴解释中，我们将 0 替换为初始对象，1 替换为终端对象，相等替换为同构。指数是内部同态对象。这个特定的指数表示从初始对象到任意对象 $a$ 的态射集合。根据初始对象的定义，恰好存在一个这样的态射，所以同态集 $\cat{C}(0, a)$ 是一个单元素集。单元素集是 $\Set$ 中的终端对象，所以这个恒等式在 $\Set$ 中平凡地成立。我们说的是它在任何双笛卡尔闭范畴中都成立。
+
+在 Haskell 中，我们将 0 替换为 \code{Void}；1 替换为单元类型 \code{()}；指数替换为函数类型。主张是，从 \code{Void} 到任何类型 \code{a} 的函数集等价于单元类型——这是一个单元素集。换句话说，只有一个函数 \code{Void -> a}。我们以前见过这个函数：它叫 \code{absurd}。
+
+这有点棘手，原因有两个。一是在 Haskell 中我们并没有真正的无人居住类型——每种类型都包含“永不结束的计算结果”，或底。第二个原因是 \code{absurd} 的所有实现都是等价的，因为无论它们做什么，都没有人可以执行它们。没有值可以传递给 \code{absurd}。（如果你设法传递给它一个永不结束的计算，它将永远不会返回！）
+
+\subsection{一次幂}
+
+\[1^{a} = 1\]
+这个恒等式在 $\Set$ 中解释时，重申了终端对象的定义：从任何对象到终端对象都有唯一的态射。一般来说，从 $a$ 到终端对象的内部同态对象同构于终端对象本身。
+
+在 Haskell 中，从任何类型 \code{a} 到单元只有一个函数。我们以前见过这个函数——它叫 \code{unit}。你也可以把它看作是部分应用于 \code{()} 的函数 \code{const}。
+
+\subsection{一次方}
+
+\[a^{1} = a\]
+这是对以下观察的重述：来自终端对象的态射可用于选取对象 \code{a} 的“元素”。此类态射的集合同构于对象本身。在 $\Set$ 和 Haskell 中，同构是在集合 \code{a} 的元素和选取这些元素的函数 \code{() -> a} 之间。
+
+\subsection{和的指数}
+
+\[a^{b+c} = a^{b} \times a^{c}\]
+在范畴上，这表示来自两个对象的余积的指数同构于两个指数的积。在 Haskell 中，这个代数恒等式有一个非常实用的解释。它告诉我们，来自两种类型之和的函数等价于来自各个类型的一对函数。这正是我们在定义和上的函数时使用的案例分析。与其编写一个带有 \code{case} 子句的函数定义，我们通常将其拆分为两个（或更多）分别处理每个类型构造函数的函数。例如，取一个来自和类型 \code{(Either Int Double)} 的函数：
+
+\src{snippet10}
+它可以定义为一对分别来自 \code{Int} 和 \code{Double} 的函数：
+
+\src{snippet11}
+这里，\code{n} 是一个 \code{Int}，\code{x} 是一个 \code{Double}。
+
+\subsection{指数的指数}
+
+\[(a^{b})^{c} = a^{b \times c}\]
+这只是纯粹用指数对象表达柯里化的一种方式。返回函数的函数等价于来自积（双参数函数）的函数。
+
+\subsection{积上的指数}
+
+\[(a \times b)^{c} = a^{c} \times b^{c}\]
+在 Haskell 中：返回一对的函数等价于一对函数，每个函数产生该对的一个元素。
+
+这些简单的高中代数恒等式可以提升到范畴论并在函数式编程中具有实际应用，这真是太不可思议了。
+
+\section{Curry-Howard 同构}
+
+我已经提到了逻辑和代数数据类型之间的对应关系。\code{Void} 类型和单元类型 \code{()} 对应于假和真。积类型和和类型对应于逻辑合取 $\wedge$（AND）和析取 $\vee$（OR）。在这个方案中，我们刚刚定义的函数类型对应于逻辑蕴含 $\Rightarrow$。换句话说，类型 \code{a -> b} 可以读作“如果 a 那么 b”。
+
+根据 Curry-Howard 同构，每种类型都可以解释为一个命题——一个可能为真或假的陈述或判断。如果类型是有人居住的，则认为该命题为真，如果不是，则为假。特别是，如果对应于它的函数类型是有人居住的，即存在该类型的函数，则逻辑蕴含为真。因此，函数的实现就是定理的证明。编写程序等同于证明定理。让我们看几个例子。
+
+让我们取我们在函数对象定义中引入的函数 \code{eval}。它的签名是：
+
+\src{snippet12}
+它接受由函数及其参数组成的对，并产生适当类型的结果。这是态射的 Haskell 实现：
+
+\[\mathit{eval} \Colon (a \Rightarrow b) \times a \to b\]
+它定义了函数类型 $a \Rightarrow b$（或指数对象 $b^{a}$）。让我们使用 Curry-Howard 同构将此签名转换为逻辑谓词：
+
+\[((a \Rightarrow b) \wedge a) \Rightarrow b\]
+这是你如何阅读这个陈述：如果 $b$ 遵循 $a$ 是真的，并且 $a$ 是真的，那么 $b$ 必须是真的。这在直觉上非常有意义，并且自古以来就被称为\newterm{肯定前件}（modus ponens）。我们可以通过实现函数来证明这个定理：
+
+\src{snippet13}
+如果你给我一对，由接受 \code{a} 并返回 \code{b} 的函数 \code{f} 和类型 \code{a} 的具体值 \code{x} 组成，我可以通过简单地将函数 \code{f} 应用于 \code{x} 来产生类型 \code{b} 的具体值。通过实现这个函数，我刚刚证明了类型 \code{((a -> b), a) -> b} 是有人居住的。因此，\newterm{肯定前件}在我们的逻辑中是正确的。
+
+一个公然错误的谓词怎么样？例如：如果 $a$ 或 $b$ 为真，那么 $a$ 必须为真。
+
+\[a \vee b \Rightarrow a\]
+这显然是错误的，因为你可以选择一个假的 $a$ 和一个真的 $b$，这是一个反例。
+
+使用 Curry-Howard 同构将此谓词映射到函数签名，我们得到：
+
+\src{snippet14}
+无论你怎么尝试，你都无法实现这个函数——如果你被调用时带有 \code{Right} 值，你无法产生类型 \code{a} 的值。（记住，我们谈论的是\emph{纯}函数。）
+
+最后，我们来看看 \code{absurd} 函数的含义：
+
+\src{snippet15}
+考虑到 \code{Void} 转化为假，我们得到：
+
+\[\mathit{false} \Rightarrow a\]
+任何事物都遵循谬误（\emph{ex falso quodlibet}）。这是 Haskell 中此陈述（函数）的一种可能证明（实现）：
+
+\begin{snip}{haskell}
+absurd (Void a) = absurd a
+\end{snip}
+其中 \code{Void} 定义为：
+
+\begin{snip}{haskell}
+newtype Void = Void Void
+\end{snip}
+一如既往，类型 \code{Void} 是棘手的。这个定义使得构造一个值成为不可能，因为为了构造一个值，你需要提供一个值。因此，函数 \code{absurd} 永远无法被调用。
+
+这些都是有趣的例子，但是 Curry-Howard 同构有实际的一面吗？在日常编程中可能没有。但是像 Agda 或 Coq 这样的编程语言利用 Curry-Howard 同构来证明定理。
+
+计算机不仅帮助数学家做他们的工作——它们正在彻底改变数学的基础。该领域最新的热门研究课题称为同伦类型论（Homotopy Type Theory），它是类型论的产物。它充满了布尔值、整数、积和余积、函数类型等等。而且，似乎是为了消除任何疑虑，该理论正在 Coq 和 Agda 中制定。计算机正在以不止一种方式彻底改变世界。
+
+\section{参考文献}
+
+\begin{enumerate}
+  \tightlist
+  \item
+        Ralf Hinze, Daniel W. H. James,
+        \urlref{http://www.cs.ox.ac.uk/ralf.hinze/publications/WGP10.pdf}{Reason
+          Isomorphically!}. 本文包含了我在本章中提到的范畴论中所有那些高中代数恒等式的证明。
+\end{enumerate}

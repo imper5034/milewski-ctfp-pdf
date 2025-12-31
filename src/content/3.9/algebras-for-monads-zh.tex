@@ -1,0 +1,297 @@
+\lettrine[lhang=0.17]{如}{果我们将}自函子解释为定义表达式的方式，那么代数让我们求值它们，而单子让我们形成和操作它们。通过将代数与单子结合，我们不仅获得了许多功能，而且还可以回答一些有趣的问题。
+
+其中一个问题涉及单子和伴随之间的关系。正如我们所见，每个伴随都\hyperref[monads-categorically]{定义了一个单子}（和一个余单子）。问题是：每个单子（余单子）都可以从伴随推导出来吗？答案是肯定的。有一整族伴随可以生成给定的单子。我将向你展示两个这样的伴随。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.25\textwidth]{images/pigalg.png}
+\end{figure}
+
+\noindent
+让我们回顾一下定义。单子是一个自函子 $m$，配备了两个满足一些一致性条件的自然变换。这些变换在 $a$ 处的分量是：
+\begin{align*}
+  \eta_a & \Colon a \to m\ a         \\
+  \mu_a  & \Colon m\ (m\ a) \to m\ a
+\end{align*}
+同一个自函子的代数是特定对象的选择——载体 $a$——连同态射：
+\[\mathit{alg} \Colon m\ a \to a\]
+首先要注意的是，代数的方向与 $\eta_a$ 相反。直觉是 $\eta_a$ 从类型为 $a$ 的值创建一个平凡的表达式。使代数与单子兼容的第一个一致性条件确保使用载体为 $a$ 的代数求值此表达式会给我们回原始值：
+\[\mathit{alg} \circ \eta_a = \id_a\]
+第二个条件源于这样一个事实：有两种方法可以求值双重嵌套表达式 $m\ (m\ a)$。我们可以首先应用 $\mu_a$ 来展平表达式，然后使用代数的求值器；或者我们可以应用提升后的求值器来求值内部表达式，然后将求值器应用于结果。我们希望这两种策略是等价的：
+\[\mathit{alg} \circ \mu_a = \mathit{alg} \circ m\ \mathit{alg}\]
+这里，$m\ \mathit{alg}$ 是使用函子 $m$ 提升 $\mathit{alg}$ 产生的态射。以下交换图描述了这两个条件（我用 $T$ 替换了 $m$，以预期接下来的内容）：
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}
+    \centering
+    \begin{tikzcd}[column sep=large, row sep=large]
+      a \arrow[rd, equal] \arrow[r, "\eta_a"]
+      & Ta \arrow[d, "\mathit{alg}"] \\
+      & a
+    \end{tikzcd}
+  \end{subfigure}
+  \hspace{1cm}
+  \begin{subfigure}
+    \centering
+    \begin{tikzcd}[column sep=large, row sep=large]
+      T(Ta) \arrow[r, "T\ \mathit{alg}"] \arrow[d, "\mu_a"]
+      & Ta \arrow[d, "\mathit{alg}"] \\
+      Ta \arrow[r, "\mathit{alg}"]
+      & a
+    \end{tikzcd}
+  \end{subfigure}
+\end{figure}
+
+\noindent
+我们也可以用 Haskell 表达这些条件：
+
+\src{snippet01}
+让我们看一个小例子。列表自函子的代数由某种类型 \code{a} 和一个从 \code{a} 的列表产生 \code{a} 的函数组成。
+假设我们可以通过选择元素类型和累加器类型都等于 \code{a} 来使用 \code{foldr} 表达此函数：
+
+\src{snippet02}
+这个特定的代数由一个双参数函数（让我们称之为 \code{f}）和一个值 \code{z} 指定。列表函子恰好也是一个单子，其中 \code{return} 将值转换为单元素列表。代数（这里是 \code{foldr f z}）在 \code{return} 之后的组合将 \code{x} 带到：
+
+\src{snippet03}
+其中 \code{f} 的作用以中缀符号书写。如果对于每个 \code{x} 都满足以下一致性条件，则代数与单子兼容：
+
+\src{snippet04}
+如果我们把 \code{f} 看作二元运算符，这个条件告诉我们 \code{z} 是右单位元。
+
+第二个一致性条件在列表的列表上操作。\code{join} 的作用是连接各个列表。然后我们可以折叠结果列表。另一方面，我们可以首先折叠各个列表，然后折叠结果列表。同样，如果我们将 \code{f} 解释为二元运算符，这个条件告诉我们这个二元运算是结合的。当 \code{(a, f, z)} 是一个幺半群时，这些条件当然得到满足。
+
+\section{$T$-代数}
+
+由于数学家更喜欢称他们的单子为 $T$，他们称与它们兼容的代数为 $T$-代数。范畴 $\cat{C}$ 中给定单子 $T$ 的 $T$-代数形成一个称为 Eilenberg-Moore 范畴的范畴，通常表示为 $\cat{C}^T$。该范畴中的态射是代数的同态。这些同态与我们为 $F$-代数定义的同态相同。
+
+$T$-代数是由载体对象和求值器组成的对 $(a, f)$。有一个明显的遗忘函子 $U^T$ 从 $\cat{C}^T$ 到 $\cat{C}$，它将 $(a, f)$ 映射到 $a$。它还将 $T$-代数的同态映射到 $\cat{C}$ 中载体对象之间的对应态射。你可能还记得我们在讨论伴随时的内容，遗忘函子的左伴随称为自由函子。
+
+$U^T$ 的左伴随称为 $F^T$。它将 $\cat{C}$ 中的对象 $a$ 映射到 $\cat{C}^T$ 中的自由代数。这个自由代数的载体是 $T a$。它的求值器是从 $T (T a)$ 回到 $T a$ 的态射。由于 $T$ 是一个单子，我们可以使用单子的 $\mu_a$（Haskell 中的 \code{join}）作为求值器。
+
+我们仍然必须证明这是一个 $T$-代数。为此，必须满足两个一致性条件：
+\begin{align*}
+  \mathit{alg} & \circ \eta_{Ta} = \id_{Ta}     \\
+  \mathit{alg} & \circ \mu_a = \mathit{alg} \circ T\ \mathit{alg}
+\end{align*}
+如果你将 $\mu$ 代入代数，这些只是单子定律。
+
+正如你可能记得的那样，每个伴随都定义了一个单子。事实证明，$F^T$ 和 $U^T$ 之间的伴随定义了用于构建 Eilenberg-Moore 范畴的同一个单子 $T$。由于我们可以对每个单子执行此构造，因此我们得出结论，每个单子都可以从伴随生成。稍后我将向你展示还有另一个伴随生成相同的单子。
+
+这是计划：首先我将向你展示 $F^T$ 确实是 $U^T$ 的左伴随。我将通过定义此伴随的单位和余单位并证明满足相应的三角形恒等式来做到这一点。然后我将向你展示由该伴随生成的单子确实是我们的原始单子。
+
+伴随的单位是自然变换：
+\[\eta \Colon I \to U^T \circ F^T\]
+让我们计算这个变换的 $a$ 分量。恒等函子给我们 $a$。自由函子产生自由代数 $(T a, \mu_a)$，遗忘函子将其归约为 $T a$。总共我们得到一个从 $a$ 到 $T a$ 的映射。我们将简单地使用单子 $T$ 的单位作为此伴随的单位。
+
+让我们看看余单位：
+\[\varepsilon \Colon F^T \circ U^T \to I\]
+让我们计算它在某个 $T$-代数 $(a, f)$ 处的分量。遗忘函子忘记了 $f$，自由函子产生对 $(T a, \mu_a)$。所以为了定义余单位 $\varepsilon$ 在 $(a, f)$ 处的分量，我们需要 Eilenberg-Moore 范畴中的右态射，或者 $T$-代数的同态：
+\[(T a, \mu_a) \to (a, f)\]
+这样的同态应该将载体 $T a$ 映射到 $a$。让我们复活被遗忘的求值器 $f$。这次我们将它用作 $T$-代数的同态。确实，使 $f$ 成为 $T$-代数的同一个交换图可以重新解释为表明它是 $T$-代数的同态：
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzcd}[column sep=large, row sep=large]
+    T(Ta) \arrow[r, "T f"] \arrow[d, "\mu_a"]
+    & Ta \arrow[d, "f"] \\
+    Ta \arrow[r, "f"]
+    & a
+  \end{tikzcd}
+\end{figure}
+
+\noindent
+因此，我们将余单位自然变换 $\varepsilon$ 在 $(a, f)$（$T$-代数范畴中的对象）处的分量定义为 $f$。
+
+为了完成伴随，我们还需要证明单位和余单位满足三角形恒等式。它们是：
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}
+    \centering
+    \begin{tikzcd}[column sep=large, row sep=large]
+      Ta \arrow[rd, equal] \arrow[r, "T \eta_a"]
+      & T(Ta) \arrow[d, "\mu_a"] \\
+      & Ta
+    \end{tikzcd}
+  \end{subfigure}%
+  \hspace{1cm}
+  \begin{subfigure}
+    \centering
+    \begin{tikzcd}[column sep=large, row sep=large]
+      a \arrow[rd, equal] \arrow[r, "\eta_a"]
+      & Ta \arrow[d, "f"] \\
+      & a
+    \end{tikzcd}
+  \end{subfigure}
+\end{figure}
+
+\noindent
+第一个成立是因为单子 $T$ 的单位律。第二个只是 $T$-代数 $(a, f)$ 的定律。
+
+我们已经确定这两个函子形成伴随：
+\[F^T \dashv U^T\]
+每个伴随都会产生一个单子。往返
+\[U^T \circ F^T\]
+是 $\cat{C}$ 中产生相应单子的自函子。让我们看看它对对象 $a$ 的作用。由 $F^T$ 创建的自由代数是 $(T a, \mu_a)$。遗忘函子 $U^T$ 丢弃求值器。所以，确实，我们有：
+\[U^T \circ F^T = T\]
+正如预期的那样，伴随的单位是单子 $T$ 的单位。
+
+你可能还记得，伴随的余单位通过以下公式产生单子乘法：
+\[\mu = R \circ \varepsilon \circ L\]
+这是三个自然变换的水平组合，其中两个是分别将 $L$ 映射到 $L$ 和将 $R$ 映射到 $R$ 的恒等自然变换。中间的那个，余单位，是一个自然变换，其在代数 $(a, f)$ 处的分量是 $f$。
+
+让我们计算分量 $\mu_a$。我们首先将 $\varepsilon$ 水平组合在 $F^T$ 之后，这导致 $\varepsilon$ 在 $F^T a$ 处的分量。由于 $F^T$ 将 $a$ 带到代数 $(T a, \mu_a)$，并且 $\varepsilon$ 选择求值器，我们最终得到 $\mu_a$。左侧与 $U^T$ 的水平组合不会改变任何东西，因为 $U^T$ 对态射的作用是平凡的。所以，确实，从伴随获得的 $\mu$ 与原始单子 $T$ 的 $\mu$ 相同。
+
+\section{Kleisli 范畴}
+
+我们之前见过 Kleisli 范畴。它是一个从另一个范畴 $\cat{C}$ 和一个单子 $T$ 构造的范畴。我们将这个范畴称为 $\cat{C}_T$。Kleisli 范畴 $\cat{C}_T$ 中的对象是 $\cat{C}$ 的对象，但态射不同。Kleisli 范畴中从 $a$ 到 $b$ 的态射 $f_{\cat{K}}$ 对应于原始范畴中从 $a$ 到 $T b$ 的态射 $f$。我们将此态射称为从 $a$ 到 $b$ 的 Kleisli 箭头。
+
+Kleisli 范畴中态射的组合是根据 Kleisli 箭头的单子组合定义的。例如，让我们将 $g_{\cat{K}}$ 组合在 $f_{\cat{K}}$ 之后。在 Kleisli 范畴中我们有：
+\begin{gather*}
+  f_{\cat{K}} \Colon a \to b \\
+  g_{\cat{K}} \Colon b \to c
+\end{gather*}
+这在范畴 $\cat{C}$ 中对应于：
+\begin{gather*}
+  f \Colon a \to T b \\
+  g \Colon b \to T c
+\end{gather*}
+我们将组合：
+\[h_{\cat{K}} = g_{\cat{K}} \circ f_{\cat{K}}\]
+定义为 $\cat{C}$ 中的 Kleisli 箭头
+\begin{align*}
+  h & \Colon a \to T c          \\
+  h & = \mu \circ (T g) \circ f
+\end{align*}
+在 Haskell 中我们会这样写：
+
+\src{snippet05}
+有一个从 $\cat{C}$ 到 $\cat{C}_T$ 的函子 $F$，它对对象的作用是平凡的。在态射上，它通过创建一个修饰 $f$ 返回值的 Kleisli 箭头，将 $\cat{C}$ 中的 $f$ 映射到 $\cat{C}_T$ 中的态射。给定一个态射：
+\[f \Colon a \to b\]
+它在 $\cat{C}_T$ 中创建一个具有相应 Kleisli 箭头的态射：
+\[\eta \circ f\]
+在 Haskell 中我们会这样写：
+
+\src{snippet06}
+我们也可以定义一个从 $\cat{C}_T$ 回到 $\cat{C}$ 的函子 $G$。它从 Kleisli 范畴中取一个对象 $a$ 并将其映射到 $\cat{C}$ 中的对象 $T a$。它对对应于 Kleisli 箭头的态射 $f_{\cat{K}}$ 的作用：
+\[f \Colon a \to T b\]
+是 $\cat{C}$ 中的一个态射：
+\[T a \to T b\]
+通过首先提升 $f$ 然后应用 $\mu$ 给出：
+\[\mu_{T b} \circ T f\]
+在 Haskell 符号中这将读作：
+
+\begin{snipv}
+G f\textsubscript{T} = join . fmap f
+\end{snipv}
+你可能会认出这是根据 \code{join} 定义的单子 bind。
+
+很容易看出这两个函子形成伴随：
+\[F \dashv G\]
+并且它们的组合 $G \circ F$ 再现了原始单子 $T$。
+
+所以这是产生相同单子的第二个伴随。事实上，有一整类伴随 $\cat{Adj}(\cat{C}, T)$ 导致 $\cat{C}$ 上的相同单子 $T$。我们刚刚看到的 Kleisli 伴随是该范畴中的初始对象，而 Eilenberg-Moore 伴随是终对象。
+
+\section{余单子的余代数}
+
+可以对任何\hyperref[comonads]{余单子} $W$ 进行类似的构造。我们可以定义一个与余单子兼容的余代数范畴。它们使以下图表交换：
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}
+    \centering
+    \begin{tikzcd}[column sep=large, row sep=large]
+      a \arrow[rd, equal]
+      & Wa \arrow[l, "\varepsilon_a"'] \\
+      & a \arrow[u, "\mathit{coa}"']
+    \end{tikzcd}
+  \end{subfigure}%
+  \hspace{1cm}
+  \begin{subfigure}
+    \centering
+    \begin{tikzcd}[column sep=large, row sep=large]
+      W(Wa)
+      & Wa \arrow[l, "W\ \mathit{coa}"'] \\
+      Wa \arrow[u, "\delta_a"]
+      & a \arrow[u, "\mathit{coa}"] \arrow[l, "\mathit{coa}"']
+    \end{tikzcd}
+  \end{subfigure}
+\end{figure}
+
+\noindent
+其中 $\mathit{coa}$ 是载体为 $a$ 的余代数的共求值态射：
+\[\mathit{coa} \Colon a \to W a\]
+$\varepsilon$ 和 $\delta$ 是定义余单子的两个自然变换（在 Haskell 中，它们的分量称为 \code{extract} 和 \code{duplicate}）。
+
+有一个明显的遗忘函子 $U^W$ 从这些余代数的范畴到 $\cat{C}$。它只是忘记了共求值。我们将考虑它的右伴随 $F^W$。
+\[U^W \dashv F^W\]
+遗忘函子的右伴随称为共自由函子。$F^W$ 生成共自由余代数。它将 $\cat{C}$ 中的对象 $a$ 分配给余代数 $(W a, \delta_a)$。伴随作为复合 $U^W \circ F^W$ 再现原始余单子。
+
+类似地，我们可以构造一个带有余 Kleisli 箭头的余 Kleisli 范畴，并从相应的伴随重新生成余单子。
+
+\section{透镜}
+
+让我们回到我们对透镜的讨论。透镜可以写成余代数：
+\[\mathit{coalg}_s \Colon a \to \mathit{Store}\ s\ a\]
+对于函子 $\mathit{Store}\ s$：
+
+\src{snippet07}
+这个余代数也可以表示为一对函数：
+\begin{align*}
+  \mathit{set} & \Colon a \to s \to a \\
+  \mathit{get} & \Colon a \to s
+\end{align*}
+（把 $a$ 想象成代表“所有”，把 $s$ 想象成它的“一小部分”。）就这对而言，我们有：
+\[\mathit{coalg}_s\ a = \mathit{Store}\ (\mathit{set}\ a)\ (\mathit{get}\ a)\]
+这里，$a$ 是类型为 $a$ 的值。注意部分应用的 \code{set} 是一个函数 $s \to a$。
+
+我们也知道 $\mathit{Store}\ s$ 是一个余单子：
+
+\src{snippet08}
+问题是：在什么条件下透镜是这个余单子的余代数？第一个一致性条件：
+\[\varepsilon_a \circ \mathit{coalg} = \idarrow[a]\]
+转化为：
+
+\src{snippet16}
+这是透镜定律，表达了这样一个事实：如果你将结构 $a$ 的字段设置为其先前的值，则没有任何变化。这个定律也被称为 GETPUT。
+
+第二个条件：
+\[\mathit{fmap}\ \mathit{coalg} \circ \mathit{coalg} = \delta_a \circ \mathit{coalg}\]
+需要多一点工作。首先，回想一下 \code{Store} 函子的 \code{fmap} 定义：
+
+\src{snippet09}
+将 \code{fmap coalg} 应用于 \code{coalg} 的结果给我们：
+
+\src{snippet10}
+另一方面，将 \code{duplicate} 应用于 \code{coalg} 的结果产生：
+
+\src{snippet11}
+为了使这两个表达式相等，\code{Store} 下的两个函数在作用于任意 \code{s} 时必须相等：
+
+\src{snippet12}
+展开 \code{coalg}，我们得到：
+
+\src{snippet13}
+这等价于剩下的两个透镜定律。第一个：
+
+\src{snippet14}
+告诉我们两次设置字段的值与设置一次相同。这个定律也被称为 PUTPUT。第二个定律：
+
+\src{snippet15}
+告诉我们获取设置为 $s$ 的字段的值会返回 $s$。这个定律也被称为 PUTGET。
+
+满足 GETPUT 和 PUTGET 的透镜称为表现良好的透镜。如果透镜还满足 PUTPUT，它被称为表现非常良好的透镜。所以，换句话说，表现非常良好的透镜确实是 \code{Store} 函子的余单子余代数。
+
+\section{挑战}
+
+\begin{enumerate}
+  \tightlist
+  \item
+        自由函子 $F^T \Colon C \to C^T$ 对态射的作用是什么。提示：使用单子 $\mu$ 的自然性条件。
+  \item
+        定义伴随：
+        \[U^W \dashv F^W\]
+  \item
+        证明上述伴随再现了原始余单子。
+\end{enumerate}

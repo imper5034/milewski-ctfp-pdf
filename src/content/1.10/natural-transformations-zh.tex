@@ -1,0 +1,572 @@
+\lettrine[lhang=0.17]{我}{们讨论过}函子是保持范畴结构的范畴间的映射。
+
+函子将一个范畴“嵌入”到另一个范畴中。
+它可能会将多个事物坍缩成一个，但绝不会破坏连接。
+一种思考方式是，通过函子，我们在另一个范畴内部对一个范畴进行建模。
+源范畴充当目标范畴中某种结构的模型或蓝图。
+
+\begin{figure}[htbp]
+  \centering\includegraphics[width=0.4\textwidth]{images/1_functors.jpg}
+\end{figure}
+
+\noindent
+将一个范畴嵌入另一个范畴可能有多种方式。
+有时它们是等价的，有时则截然不同。
+一种方式可能将整个源范畴坍缩为一个对象，另一种方式可能将每个对象映射到不同的对象，将每个态射映射到不同的态射。
+同一个蓝图可以以多种不同的方式实现。
+自然变换帮助我们比较这些实现。
+它们是函子的映射——保持其函子性质的特殊映射。
+
+考虑两个范畴 $\cat{C}$ 和 $\cat{D}$ 之间的函子 $F$ 和 $G$。
+如果你只关注 $\cat{C}$ 中的一个对象 $a$，它被映射到两个对象：$F a$ 和 $G a$。
+因此，函子的映射应该将 $F a$ 映射到 $G a$。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/2_natcomp.jpg}
+\end{figure}
+
+\noindent
+注意 $F a$ 和 $G a$ 是同一个范畴 $\cat{D}$ 中的对象。
+同一范畴中对象之间的映射不应违背该范畴的纹理。
+我们不想在对象之间建立人为的连接。
+所以使用现有的连接，即态射，是 \emph{自然} 的。
+自然变换是态射的选择：对于每个对象 $a$，它选择一个从 $F a$ 到 $G a$ 的态射。
+如果我们称自然变换为 $\alpha$，这个态射被称为 $\alpha$ 在 $a$ 处的 \newterm{分量}（component），或 $\alpha_a$。
+
+\[\alpha_a \Colon F a \to G a\]
+请记住，$a$ 是 $\cat{C}$ 中的对象，而 $\alpha_a$ 是 $\cat{D}$ 中的态射。
+
+如果对于某个 $a$，在 $\cat{D}$ 中 $F a$ 和 $G a$ 之间没有态射，那么 $F$ 和 $G$ 之间就不可能有自然变换。
+
+当然，这只是故事的一半，因为函子不仅映射对象，还映射态射。
+那么自然变换如何处理这些映射呢？
+事实证明，态射的映射是固定的——在 $F$ 和 $G$ 之间的任何自然变换下，$F f$ 必须转换为 $G f$。
+更重要的是，两个函子对态射的映射极大地限制了我们在定义与之兼容的自然变换时的选择。
+考虑 $\cat{C}$ 中两个对象 $a$ 和 $b$ 之间的态射 $f$。
+它被映射到 $\cat{D}$ 中的两个态射 $F f$ 和 $G f$：
+
+\begin{gather*}
+  F f \Colon F a \to F b \\
+  G f \Colon G a \to G b
+\end{gather*}
+自然变换 $\alpha$ 提供了两个额外的态射，完成了 \emph{D} 中的图表：
+
+\begin{gather*}
+  \alpha_a \Colon F a \to G a \\
+  \alpha_b \Colon F b \to G b
+\end{gather*}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/3_naturality.jpg}
+\end{figure}
+
+\noindent
+现在我们有两种从 $F a$ 到 $G b$ 的方法。
+为了确保它们相等，我们必须施加对任何 $f$ 都成立的 \newterm{自然性条件}（naturality condition）：
+
+\[G f \circ \alpha_a = \alpha_b \circ F f\]
+自然性条件是一个相当严格的要求。
+例如，如果态射 $F f$ 是可逆的，自然性就根据 $\alpha_a$ 确定了 $\alpha_b$。
+它沿着 $f$ \emph{传输} $\alpha_a$：
+
+\[\alpha_b = (G f) \circ \alpha_a \circ (F f)^{-1}\]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/4_transport.jpg}
+\end{figure}
+
+\noindent
+如果两个对象之间有多个可逆态射，所有这些传输必须一致。
+不过，一般来说，态射是不可逆的；但你可以看到，两个函子之间存在自然变换远非必然。
+因此，通过自然变换相关联的函子的稀缺或丰富，可能会告诉你很多关于它们之间运作的范畴结构的信息。
+当我们讨论极限和米田引理时，我们会看到这方面的一些例子。
+
+从分量的角度看自然变换，可以说它将对象映射到态射。
+由于自然性条件，也可以说它将态射映射到交换方块——对于 $\cat{C}$ 中的每个态射，在 $\cat{D}$ 中都有一个交换自然性方块。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/naturality.jpg}
+\end{figure}
+
+\noindent
+自然变换的这一性质在许多范畴构造中非常有用，这些构造通常包含交换图。
+通过明智地选择函子，许多交换性条件可以转化为自然性条件。
+当我们讨论极限、余极限和伴随（adjunctions）时，我们会看到这方面的例子。
+
+最后，自然变换可用于定义函子的同构。
+说两个函子是自然同构的，几乎就像说它们是一样的。
+\newterm{自然同构}（Natural isomorphism）定义为分量都是同构（可逆态射）的自然变换。
+
+\section{多态函数}
+
+我们讨论过函子（或者更具体地说，自函子）在编程中的作用。
+它们对应于将类型映射到类型的类型构造器。
+它们还将函数映射到函数，这种映射由高阶函数 \code{fmap}（或 C++ 中的 \code{transform}、\code{then} 等）实现。
+
+为了构造一个自然变换，我们从一个对象（这里是一个类型）\code{a} 开始。
+一个函子 \code{F} 将其映射到类型 $F a$。
+另一个函子 \code{G} 将其映射到 $G a$。
+自然变换 \code{alpha} 在 \code{a} 处的分量是一个从 $F a$ 到 $G a$ 的函数。
+用伪 Haskell 表示：
+
+\begin{snipv}
+alpha\textsubscript{a} :: F a -> G a
+\end{snipv}
+自然变换是一个为所有类型 \code{a} 定义的多态函数：
+
+\src{snippet01}
+\code{forall a} 在 Haskell 中是可选的（实际上需要开启语言扩展 \code{ExplicitForAll}）。
+通常，你会这样写：
+
+\src{snippet02}
+请记住，这实际上是一个由 \code{a} 参数化的函数族。
+这是 Haskell 语法简洁性的另一个例子。
+C++ 中的类似构造会稍微冗长一些：
+
+\begin{snip}{cpp}
+template<class A> G<A> alpha(F<A>);
+\end{snip}
+Haskell 的多态函数和 C++ 的泛型函数之间有一个更深刻的区别，这反映在这些函数的实现和类型检查方式上。
+在 Haskell 中，多态函数必须对所有类型统一地定义。
+一个公式必须适用于所有类型。
+这被称为 \newterm{参数多态}（parametric polymorphism）。
+
+另一方面，C++ 默认支持 \newterm{特设多态}（ad hoc polymorphism），这意味着模板不必对所有类型都有良好的定义。
+模板是否适用于给定类型是在实例化时决定的，此时具体类型被替换为类型参数。
+类型检查被推迟，这不幸地经常导致难以理解的错误消息。
+
+在 C++ 中，还有函数重载和模板特化的机制，允许为不同类型定义同一函数的不同版本。
+在 Haskell 中，此功能由类型类（type classes）和类型族（type families）提供。
+
+Haskell 的参数多态有一个意想不到的后果：任何类型为：
+
+\src{snippet03}
+的多态函数（其中 \code{F} 和 \code{G} 是函子）自动满足自然性条件。
+这是用范畴符号表示的（$f$ 是函数 $f \Colon a \to b$）：
+
+\[G f \circ \alpha_a = \alpha_b \circ F f\]
+在 Haskell 中，函子 \code{G} 对态射 \code{f} 的作用是使用 \code{fmap} 实现的。
+我先用带有显式类型注解的伪 Haskell 写出来：
+
+\begin{snipv}
+fmap\textsubscript{G} f . alpha\textsubscript{a} = alpha\textsubscript{b} . fmap\textsubscript{F} f
+\end{snipv}
+由于类型推断，这些注解不是必需的，以下等式成立：
+
+\begin{snip}{text}
+fmap f . alpha = alpha . fmap f
+\end{snip}
+这仍然不是真正的 Haskell——函数相等性无法在代码中表达——但它是程序员可以在等式推理中使用的恒等式；或者由编译器用来实现优化。
+
+自然性条件在 Haskell 中是自动的原因与“免费定理”（theorems for free）有关。
+用于在 Haskell 中定义自然变换的参数多态性对实现施加了非常强的限制——一个公式适用于所有类型。
+这些限制转化为关于此类函数的等式定理。
+在转换函子的函数的情况下，免费定理就是自然性条件。\footnote{
+  你可以在我的博客 \href{https://bartoszmilewski.com/2014/09/22/parametricity-money-for-nothing-and-theorems-for-free/}{``Parametricity:
+    Money for Nothing and Theorems for Free}''} 中阅读更多关于免费定理的内容。
+
+我之前提到的在 Haskell 中思考函子的一种方式是将它们视为广义容器。
+我们可以继续这个类比，将自然变换视为将一个容器的内容重新包装到另一个容器中的配方。
+我们不触及物品本身：我们不修改它们，也不创建新的。
+我们只是将（部分）物品复制（有时多次）到一个新容器中。
+
+自然性条件变成了这样一个陈述：无论是先通过应用 \code{fmap} 修改物品，然后再重新包装；还是先重新包装，然后在具有自己 \code{fmap} 实现的新容器中修改物品，这都无关紧要。
+这两个动作，重新包装和 \code{fmap}ping，是正交的。
+“一个移动鸡蛋，另一个煮鸡蛋。”
+
+让我们看几个 Haskell 中自然变换的例子。
+第一个是在列表函子和 \code{Maybe} 函子之间。
+它返回列表的头部，但仅当列表非空时：
+
+\src{snippet04}
+这是一个在 \code{a} 上多态的函数。
+它适用于任何类型 \code{a}，没有任何限制，所以它是参数多态的一个例子。
+因此它是两个函子之间的自然变换。
+但为了说服自己，让我们验证一下自然性条件。
+
+\src{snippet05}
+我们要考虑两种情况；空列表：
+
+\src{snippet06}
+
+\src{snippet07}
+和非空列表：
+
+\src{snippet08}
+
+\src{snippet09}
+我使用了列表的 \code{fmap} 实现：
+
+\src{snippet10}
+和 \code{Maybe} 的实现：
+
+\src{snippet11}
+一个有趣的情况是当其中一个函子是平凡的 \code{Const} 函子时。
+从或到 \code{Const} 函子的自然变换看起来就像是一个在其返回类型或参数类型上多态的函数。
+
+例如，\code{length} 可以被认为是列表函子到 \code{Const Int} 函子的自然变换：
+
+\src{snippet12}
+这里，\code{unConst} 用于剥离 \code{Const} 构造器：
+
+\src{snippet13}
+当然，实际上 \code{length} 定义为：
+
+\src{snippet14}
+这有效地隐藏了它是自然变换的事实。
+
+找到一个 \emph{从} \code{Const} 函子出发的参数多态函数稍微难一些，因为它需要从无到有地创建一个值。
+我们能做的最好的是：
+
+\src{snippet15}
+另一个我们已经见过的常见函子，并且将在米田引理中发挥重要作用的，是 \code{Reader} 函子。
+我将把它重写为一个 \code{newtype}：
+
+\src{snippet16}
+它由两个类型参数化，但仅在第二个类型上是（协变）函子的：
+
+\src{snippet17}
+对于每个类型 \code{e}，你可以定义一族从 \code{Reader e} 到任何其他函子 \code{f} 的自然变换。
+我们稍后会看到，这个家族的成员总是与 \code{f e} 的元素一一对应（\hyperref[the-yoneda-lemma]{米田引理}）。
+
+例如，考虑有些平凡的单元类型 \code{()}，它有一个元素 \code{()}。
+函子 \code{Reader ()} 接受任何类型 \code{a} 并将其映射为函数类型 \code{() -> a}。
+这些只是从集合 \code{a} 中挑选单个元素的所有函数。
+这些函数的数量与 \code{a} 中的元素数量一样多。
+现在让我们考虑从这个函子到 \code{Maybe} 函子的自然变换：
+
+\src{snippet18}
+只有两个这样的变换，\code{dumb} 和 \code{obvious}：
+
+\src{snippet19}
+和
+
+\src{snippet20}
+（你唯一能对 \code{g} 做的是将其应用于单元值 \code{()}。）
+
+而且，确实，正如米田引理所预测的那样，这些对应于 \code{Maybe ()} 类型的两个元素，即 \code{Nothing} 和 \code{Just ()}。
+我们稍后会回到米田引理——这只是一个小预告。
+
+\section{超越自然性}
+
+两个函子之间的参数多态函数（包括 \code{Const} 函子的边缘情况）总是自然变换。
+由于所有标准代数数据类型都是函子，任何此类类型之间的多态函数都是自然变换。
+
+我们也有函数类型可供使用，它们在返回类型上是函子的。
+我们可以使用它们来构建函子（如 \code{Reader} 函子）并定义作为高阶函数的自然变换。
+
+然而，函数类型在参数类型上不是协变的。
+它们是 \newterm{逆变}（contravariant）的。
+当然，逆变函子等价于来自对偶范畴的协变函子。
+两个逆变函子之间的多态函数在范畴意义上仍然是自然变换，只是它们作用于从对偶范畴到 Haskell 类型的函子。
+
+你可能还记得我们之前看过的逆变函子的例子：
+
+\src{snippet21}
+这个函子在 \code{a} 上是逆变的：
+
+\src{snippet22}
+我们可以写一个多态函数，比如说，从 \code{Op Bool} 到 \code{Op String}：
+
+\src{snippet23}
+但由于这两个函子不是协变的，这在 $\Hask$ 中不是自然变换。
+然而，因为它们都是逆变的，它们满足“相反”的自然性条件：
+
+\src{snippet24}[b]
+注意函数 \code{f} 必须走向与 \code{fmap} 相反的方向，因为 \code{contramap} 的签名：
+
+\src{snippet25}
+有没有既不是协变也不是逆变函子的类型构造器？
+这里有一个例子：
+
+\src{snippet26}
+这不是一个函子，因为同一个类型 \code{a} 既用于负（逆变）位置也用于正（协变）位置。
+你不能为这个类型实现 \code{fmap} 或 \code{contramap}。
+因此，签名为：
+
+\src{snippet27}
+的函数（其中 \code{f} 是任意函子）不可能是自然变换。
+有趣的是，有一种自然变换的推广，称为双自然变换（dinatural transformations），可以处理这种情况。
+当我们讨论端（ends）时会提到它们。
+
+\section{函子范畴}
+
+既然我们有了函子之间的映射——自然变换——问函子是否构成一个范畴是很自然的。
+确实如此！
+对于每一对范畴 $\cat{C}$ 和 $\cat{D}$，都有一个函子范畴。
+这个范畴中的对象是从 $\cat{C}$ 到 $\cat{D}$ 的函子，态射是这些函子之间的自然变换。
+
+我们必须定义两个自然变换的组合，但这很容易。
+自然变换的分量是态射，我们知道如何组合态射。
+
+确实，让我们取一个从函子 $F$ 到 $G$ 的自然变换 $\alpha$。
+它在对象 $a$ 处的分量是某个态射：
+\[\alpha_a \Colon F a \to G a\]
+我们想把 $\alpha$ 和 $\beta$ 组合，$\beta$ 是从函子 $G$ 到 $H$ 的自然变换。
+$\beta$ 在 $a$ 处的分量是一个态射：
+\[\beta_a \Colon G a \to H a\]
+这些态射是可组合的，它们的组合是另一个态射：
+\[\beta_a \circ \alpha_a \Colon F a \to H a\]
+我们将使用这个态射作为自然变换 $\beta \cdot \alpha$ 的分量——两个自然变换 $\beta$ 在 $\alpha$ 之后的组合：
+\[(\beta \cdot \alpha)_a = \beta_a \circ \alpha_a\]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/5_vertical.jpg}
+\end{figure}
+
+\noindent
+（长久地）看一眼图表就会让我们确信，这种组合的结果确实是从 F 到 H 的自然变换：
+\[H f \circ (\beta \cdot \alpha)_a = (\beta \cdot \alpha)_b \circ F f\]
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.35\textwidth]{images/6_verticalnaturality.jpg}
+\end{figure}
+
+\noindent
+自然变换的组合是结合的，因为它们的分量（即常规态射）关于它们的组合是结合的。
+
+最后，对于每个函子 $F$，都有一个恒等自然变换 $1_F$，其分量是恒等态射：
+\[\id_{F a} \Colon F a \to F a\]
+所以，确实，函子构成一个范畴。
+
+关于符号的一点说明。
+跟随 Saunders Mac Lane，我使用点号表示我刚刚描述的这种自然变换组合。
+问题是有两种组合自然变换的方式。
+这种被称为垂直组合，因为在描述它的图表中，函子通常是垂直堆叠的。
+垂直组合在定义函子范畴时很重要。
+我很快会解释水平组合。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/6a_vertical.jpg}
+\end{figure}
+
+\noindent
+范畴 $\cat{C}$ 和 $\cat{D}$ 之间的函子范畴写作 $\cat{Fun(C, D)}$，或 $\cat{{[}C, D{]}}$，有时写作 $\cat{D^C}$。
+最后这种记法表明函子范畴本身可能被视为某个其他范畴中的函数对象（指数）。
+确实如此吗？
+
+让我们看看我们迄今为止建立的抽象层次。
+我们从范畴开始，它是对象和态射的集合。
+范畴本身（或者严格来说是 \emph{小} 范畴，其对象构成集合）本身是更高层范畴 $\Cat$ 中的对象。
+该范畴中的态射是函子。
+$\Cat$ 中的同态集是函子的集合。
+例如 $\cat{Cat(C, D)}$ 是两个范畴 $\cat{C}$ 和 $\cat{D}$ 之间的函子集。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/7_cathomset.jpg}
+\end{figure}
+
+\noindent
+函子范畴 $\cat{{[}C, D{]}}$ 也是两个范畴之间的函子集（加上作为态射的自然变换）。
+它的对象与 $\cat{Cat(C, D)}$ 的成员相同。
+此外，函子范畴作为一个范畴，本身必须是 $\Cat$ 的一个对象（碰巧两个小范畴之间的函子范畴本身也是小的）。
+我们在范畴中的同态集和同一范畴中的对象之间有了关系。
+这种情况与我们在上一节看到的指数对象完全一样。
+让我们看看如何在 $\Cat$ 中构造后者。
+
+你可能还记得，为了构造指数，我们需要首先定义积。
+在 $\Cat$ 中，这被证明是相对容易的，因为小范畴是对象的 \emph{集合}，我们知道如何定义集合的笛卡尔积。
+所以积范畴 $\cat{C\times D}$ 中的对象只是一对对象 $(c, d)$，一个来自 $\cat{C}$，一个来自 $\cat{D}$。
+类似地，两个这样的对 $(c, d)$ 和 $(c', d')$ 之间的态射是一对态射 $(f, g)$，其中 $f \Colon c \to c'$ 和 $g \Colon d \to d'$。
+这些态射对按分量组合，并且总是有一个恒等对，它只是一对恒等态射。
+长话短说，$\Cat$ 是一个完全的笛卡尔闭范畴，其中对于任何一对范畴都有一个指数对象 $\cat{D^C}$。
+而在 $\Cat$ 中说“对象”我指的是一个范畴，所以 $\cat{D^C}$ 是一个范畴，我们可以将其等同于 $\cat{C}$ 和 $\cat{D}$ 之间的函子范畴。
+
+\section{2-范畴}
+
+解决了这个问题，让我们更仔细地看看 $\Cat$。
+根据定义，$\Cat$ 中的任何同态集都是一组函子。
+但是，正如我们所见，两个对象之间的函子具有比集合更丰富的结构。
+它们形成一个范畴，自然变换充当态射。
+由于函子在 $\Cat$ 中被视为态射，自然变换就是态射之间的态射。
+
+这种更丰富的结构是 $\cat{2}$-范畴的一个例子，它是范畴的推广，其中除了对象和态射（在这种情况下可能称为 $1$-态射）之外，还有 $2$-态射，即态射之间的态射。
+
+在 $\Cat$ 被视为 $\cat{2}$-范畴的情况下，我们有：
+
+\begin{itemize}
+  \tightlist
+  \item
+        对象：（小）范畴
+  \item
+        1-态射：范畴间的函子
+  \item
+        2-态射：函子间的自然变换。
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/8_cat-2-cat.jpg}
+\end{figure}
+
+\noindent
+代替两个范畴 $\cat{C}$ 和 $\cat{D}$ 之间的同态集，我们有一个同态范畴——函子范畴 $\cat{D^C}$。
+我们有常规的函子组合：从 $\cat{D^C}$ 出发的函子 $F$ 与从 $\cat{E^D}$ 出发的函子 $G$ 组合，得到从 $\cat{E^C}$ 出发的 $G \circ F$。
+但我们在每个同态范畴内部也有组合——函子之间自然变换（或 2-态射）的垂直组合。
+
+在 $\cat{2}$-范畴中有两种组合，问题出现了：它们如何相互作用？
+
+让我们在 $\Cat$ 中选两个函子，或 1-态射：
+\begin{gather*}
+  F \Colon \cat{C} \to \cat{D} \\
+  G \Colon \cat{D} \to \cat{E}
+\end{gather*}
+和它们的组合：
+\[G \circ F \Colon \cat{C} \to \cat{E}\]
+假设我们有两个自然变换 $\alpha$ 和 $\beta$，分别作用于函子 $F$ 和 $G$：
+\begin{gather*}
+  \alpha \Colon F \to F' \\
+  \beta \Colon G \to G'
+\end{gather*}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/10_horizontal.jpg}
+\end{figure}
+
+\noindent
+注意我们不能对这对应用垂直组合，因为 $\alpha$ 的目标不同于 $\beta$ 的源。
+实际上它们是两个不同函子范畴的成员：$\cat{D^C}$ 和 $\cat{E^D}$。
+然而，我们可以对函子 $F'$ 和 $G'$ 应用组合，因为 $F'$ 的目标是 $G'$ 的源——它是范畴 $\cat{D}$。
+函子 $G' \circ F'$ 和 $G \circ F$ 之间有什么关系？
+
+有了 $\alpha$ 和 $\beta$，我们能否定义一个从 $G \circ F$ 到 $G' \circ F'$ 的自然变换？
+让我勾勒一下构造过程。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/9_horizontal.jpg}
+\end{figure}
+
+\noindent
+像往常一样，我们从 $\cat{C}$ 中的一个对象 $a$ 开始。
+它的像在 $\cat{D}$ 中分裂成两个对象：$F a$ 和 $F'a$。
+还有一个态射，即 $\alpha$ 的分量，连接这两个对象：
+\[\alpha_a \Colon F a \to F'a\]
+当从 $\cat{D}$ 到 $\cat{E}$ 时，这两个对象进一步分裂成四个对象：$G (F a)$，$G'(F a)$，$G (F'a)$，$G'(F'a)$。
+我们还有四个态射形成一个方块。
+其中两个态射是自然变换 $\beta$ 的分量：
+\begin{gather*}
+  \beta_{F a} \Colon G (F a) \to G'(F a) \\
+  \beta_{F'a} \Colon G (F'a) \to G'(F'a)
+\end{gather*}
+另外两个是 $\alpha_a$ 在两个函子下的像（函子映射态射）：
+\begin{gather*}
+  G \alpha_a \Colon G (F a) \to G (F'a) \\
+  G'\alpha_a \Colon G'(F a) \to G'(F'a)
+\end{gather*}
+这是很多态射。
+我们的目标是找到一个从 $G (F a)$ 到 $G'(F'a)$ 的态射，作为连接两个函子 $G \circ F$ 和 $G' \circ F'$ 的自然变换分量的候选者。
+事实上，我们不仅有一条，而是有两条路径可以从 $G (F a)$ 到 $G'(F'a)$：
+\begin{gather*}
+  G'\alpha_a \circ \beta_{F a} \\
+  \beta_{F'a} \circ G \alpha_a
+\end{gather*}
+幸运的是，它们是相等的，因为我们形成的方块原来是 $\beta$ 的自然性方块。
+
+我们刚刚定义了从 $G \circ F$ 到 $G' \circ F'$ 的自然变换的一个分量。
+这个变换的自然性证明非常直接，只要你有足够的耐心。
+
+我们将此自然变换称为 $\alpha$ 和 $\beta$ 的 \newterm{水平组合}（horizontal composition）：
+\[\beta \circ \alpha \Colon G \circ F \to G' \circ F'\]
+再次，跟随 Mac Lane，我使用小圆圈表示水平组合，尽管你也可能看到用星号代替。
+
+这里有一个范畴学的经验法则：每当你有组合时，你应该寻找一个范畴。
+我们有自然变换的垂直组合，它是函子范畴的一部分。
+但是水平组合呢？
+它生活在什么范畴里？
+
+弄清楚这一点的方法是侧着看 $\Cat$。
+不要把自然变换看作函子之间的箭头，而是看作范畴之间的箭头。
+自然变换位于两个范畴之间，即由它变换的函子连接的那两个范畴。
+我们可以把它看作连接这两个范畴。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/sideways.jpg}
+\end{figure}
+
+\noindent
+让我们关注 $\Cat$ 的两个对象——范畴 $\cat{C}$ 和 $\cat{D}$。
+有一组自然变换在连接 $\cat{C}$ 到 $\cat{D}$ 的函子之间进行。
+这些自然变换是我们从 $\cat{C}$ 到 $\cat{D}$ 的新箭头。
+同理，有自然变换在连接 $\cat{D}$ 到 $\cat{E}$ 的函子之间进行，我们可以将其视为从 $\cat{D}$ 到 $\cat{E}$ 的新箭头。
+水平组合就是这些箭头的组合。
+
+我们还有一个从 $\cat{C}$ 到 $\cat{C}$ 的恒等箭头。
+它是将 $\cat{C}$ 上的恒等函子映射到自身的恒等自然变换。
+注意水平组合的恒等式也是垂直组合的恒等式，反之则不然。
+
+最后，这两种组合满足交换律（interchange law）：
+\[(\beta' \cdot \alpha') \circ (\beta \cdot \alpha) = (\beta' \circ \beta) \cdot (\alpha' \circ \alpha)\]
+我将在这里引用 Saunders Mac Lane 的话：读者可能会喜欢写下证明这一事实所需的显而易见的图表。
+
+还有一个符号在将来可能会派上用场。
+在这个 $\Cat$ 的新的侧面解释中，有两种从对象到对象的方法：使用函子或使用自然变换。
+然而，我们可以将函子箭头重新解释为一种特殊的自然变换：作用于此函子的恒等自然变换。
+所以你经常会看到这种符号：
+\[F \circ \alpha\]
+其中 $F$ 是从 $\cat{D}$ 到 $\cat{E}$ 的函子，$\alpha$ 是两个从 $\cat{C}$ 到 $\cat{D}$ 的函子之间的自然变换。
+由于你不能组合函子和自然变换，这被解释为恒等自然变换 $1_F$ 在 $\alpha$ 之后的水平组合。
+
+类似地：
+\[\alpha \circ F\]
+是 $\alpha$ 在 $1_F$ 之后的水平组合。
+
+\section{结论}
+
+本书第一部分到此结束。
+我们已经学习了范畴论的基本词汇。
+你可以把对象和范畴看作名词；把态射、函子和自然变换看作动词。
+态射连接对象，函子连接范畴，自然变换连接函子。
+
+但我们也看到，在一个抽象层次上表现为动作的东西，在下一个层次上变成了对象。
+一组态射变成了函数对象。
+作为一个对象，它可以是另一个态射的源或目标。
+这就是高阶函数背后的思想。
+
+函子将对象映射到对象，所以我们可以将其用作类型构造器或参数类型。
+函子也映射态射，所以它是一个高阶函数——\code{fmap}。
+有一些简单的函子，如 \code{Const}、积和余积，可用于生成各种各样的代数数据类型。
+函数类型也是函子的，既有协变的也有逆变的，可用于扩展代数数据类型。
+
+函子可以被视为函子范畴中的对象。
+因此，它们成为态射的源和目标：自然变换。
+自然变换是一种特殊类型的多态函数。
+
+\section{挑战}
+
+\begin{enumerate}
+  \tightlist
+  \item
+        定义一个从 \code{Maybe} 函子到列表函子的自然变换。证明它的自然性条件。
+  \item
+        定义至少两个 \code{Reader ()} 和列表函子之间不同的自然变换。有多少个不同的 \code{()} 列表？
+  \item
+        用 \code{Reader Bool} 和 \code{Maybe} 继续上一个练习。
+  \item
+        证明自然变换的水平组合满足自然性条件（提示：使用分量）。这是一个很好的图表追踪练习。
+  \item
+        写一篇短文，谈谈你如何喜欢写下证明交换律所需的显而易见的图表。
+  \item
+        为不同 \code{Op} 函子之间的变换的相反自然性条件创建几个测试用例。这是一个选择：
+
+        \begin{snip}{haskell}
+op :: Op Bool Int
+op = Op (\x -> x > 0)
+\end{snip}
+        和
+
+        \begin{snip}{haskell}
+f :: String -> Int
+f x = read x
+\end{snip}
+\end{enumerate}

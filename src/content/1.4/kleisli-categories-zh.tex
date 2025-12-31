@@ -1,0 +1,358 @@
+% !TEX root = ../../ctfp-print.tex
+
+\lettrine[lhang=0.17]{你}{已经看到了如何}将类型和纯函数建模为一个范畴。
+我还提到过，在范畴论中有一种方法可以模拟副作用或非纯函数。
+让我们看一个这样的例子：记录或跟踪其执行的函数。
+在命令式语言中，这通常通过改变某些全局状态来实现，如：
+
+\begin{snip}{cpp}
+string logger;
+
+bool negate(bool b) {
+    logger += "Not so! ";
+    return !b;
+}
+\end{snip}
+你知道这不是一个纯函数，因为它的记忆化版本将无法产生日志。
+这个函数有\newterm{副作用}。
+
+在现代编程中，我们尽量远离全局可变状态——哪怕只是为了并发的复杂性。
+而且你永远不会把这样的代码放在库中。
+
+幸运的是，我们可以使这个函数变纯。你只需要显式地传递日志，进和出。
+让我们通过添加一个字符串参数，并将常规输出与包含更新日志的字符串配对来做到这一点：
+
+\begin{snip}{cpp}
+pair<bool, string> negate(bool b, string logger) {
+    return make_pair(!b, logger + "Not so! ");
+}
+\end{snip}
+这个函数是纯的，它没有副作用，每次用相同的参数调用时它都返回相同的对，并且如果需要可以被记忆化。
+然而，考虑到日志的累积性质，你必须记忆化导致给定调用的所有可能历史。
+将会有单独的记忆条目用于：
+
+\begin{snip}{cpp}
+negate(true, "It was the best of times. ");
+\end{snip}
+和
+
+\begin{snip}{cpp}
+negate(true, "It was the worst of times. ");
+\end{snip}
+等等。
+
+这也不是库函数的一个很好的接口。
+调用者可以自由地忽略返回类型中的字符串，所以这并不是一个巨大的负担；
+但他们被迫传递一个字符串作为输入，这可能很不方便。
+
+有没有办法以侵入性更小的方式做同样的事情？有没有办法分离关注点？
+在这个简单的例子中，函数 \code{negate} 的主要目的是将一个布尔值变成另一个。
+日志记录是次要的。诚然，记录的消息是特定于函数的，但将消息聚合到一个连续日志中的任务是一个单独的关注点。
+我们仍然希望函数产生一个字符串，但我们希望减轻它产生日志的负担。
+所以这是折衷方案：
+
+\begin{snip}{cpp}
+pair<bool, string> negate(bool b) {
+    return make_pair(!b, "Not so! ");
+}
+\end{snip}
+这个想法是日志将在函数调用\emph{之间}聚合。
+
+为了看看这是如何做到的，让我们切换到一个稍微更现实的例子。
+我们有一个从字符串到字符串的函数，它将小写字符转换为大写：
+
+\begin{snip}{cpp}
+string toUpper(string s) {
+    string result;
+    int (*toupperp)(int) = &toupper; // toupper is overloaded
+    transform(begin(s), end(s), back_inserter(result), toupperp);
+    return result;
+}
+\end{snip}
+另一个将字符串拆分为字符串向量，在空白边界处断开：
+
+\begin{snip}{cpp}
+vector<string> toWords(string s) {
+    return words(s);
+}
+\end{snip}
+实际工作在辅助函数 \code{words} 中完成：
+
+\begin{snip}{cpp}
+vector<string> words(string s) {
+    vector<string> result{""};
+    for (auto i = begin(s); i != end(s); ++i)
+    {
+        if (isspace(*i))
+            result.push_back(""); 
+        else
+            result.back() += *i;
+    }
+    return result;
+}
+\end{snip}
+我们想要修改函数 \code{toUpper} 和 \code{toWords}，以便它们在常规返回值之上附带一个消息字符串。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/piggyback.jpg}
+\end{figure}
+\noindent
+我们将“修饰”这些函数的返回值。
+让我们以通用的方式来做，定义一个模板 \code{Writer}，它封装了一对，
+其第一个组件是任意类型 \code{A} 的值，第二个组件是一个字符串：
+
+\begin{snip}{cpp}
+template<class A>
+using Writer = pair<A, string>;
+\end{snip}
+这是修饰后的函数：
+
+\begin{snip}{cpp}
+Writer<string> toUpper(string s) {
+    string result;
+    int (*toupperp)(int) = &toupper;
+    transform(begin(s), end(s), back_inserter(result), toupperp);
+    return make_pair(result, "toUpper "); 
+}
+
+Writer<vector<string>> toWords(string s) { 
+    return make_pair(words(s), "toWords ");
+}
+\end{snip}
+我们想将这两个函数组合成另一个修饰函数，它将字符串大写并将其拆分为单词，同时产生这些动作的日志。
+这是我们可以做到的方式：
+
+\begin{snip}{cpp}
+Writer<vector<string>> process(string s) {
+    auto p1 = toUpper(s);
+    auto p2 = toWords(p1.first);
+    return make_pair(p2.first, p1.second + p2.second);
+}
+\end{snip}
+我们已经实现了我们的目标：日志的聚合不再是单个函数的关注点。
+它们产生自己的消息，然后这些消息在外部被连接成一个更大的日志。
+
+现在想象一个用这种风格编写的整个程序。那是重复、容易出错的代码的噩梦。
+但我们是程序员。我们知道如何处理重复代码：我们抽象它！
+然而，这不是普通的抽象——我们必须抽象\newterm{函数组合}本身。
+但组合是范畴论的本质，所以在我们编写更多代码之前，让我们从范畴的角度分析这个问题。
+
+\section{Writer 范畴}
+
+为了附带一些额外功能而修饰一堆函数的返回类型的想法被证明是非常富有成效的。
+我们将看到更多这样的例子。起点是我们常规的类型和函数范畴。
+我们将保留类型作为对象，但重新定义我们的态射为修饰函数。
+
+例如，假设我们想修饰从 \code{int} 到 \code{bool} 的函数 \code{isEven}。
+我们将它变成一个由修饰函数表示的态射。
+重要的一点是，这个态射仍然被认为是对象 \code{int} 和 \code{bool} 之间的箭头，
+即使修饰函数返回一对：
+
+\begin{snip}{cpp}
+pair<bool, string> isEven(int n) {
+    return make_pair(n % 2 == 0, "isEven ");
+}
+\end{snip}
+根据范畴定律，我们应该能够将这个态射与另一个从对象 \code{bool} 到任何东西的态射组合。
+特别是，我们应该能够将它与我们之前的 \code{negate} 组合：
+
+\begin{snip}{cpp}
+pair<bool, string> negate(bool b) {
+    return make_pair(!b, "Not so! ");
+}
+\end{snip}
+显然，我们不能像组合常规函数那样组合这两个态射，因为输入/输出不匹配。
+它们的组合应该看起来更像这样：
+
+\begin{snip}{cpp}
+pair<bool, string> isOdd(int n) {
+    pair<bool, string> p1 = isEven(n);
+    pair<bool, string> p2 = negate(p1.first);
+    return make_pair(p2.first, p1.second + p2.second);
+}
+\end{snip}
+所以这是我们正在构建的这个新范畴中两个态射组合的配方：
+
+\begin{enumerate}
+  \tightlist
+  \item
+        执行对应于第一个态射的修饰函数
+  \item
+        提取结果对的第一个组件并将其传递给对应于第二个态射的修饰函数
+  \item
+        连接第一个结果的第二个组件（字符串）和第二个结果的第二个组件（字符串）
+  \item
+        返回一个新的对，结合最终结果的第一个组件和连接后的字符串。
+\end{enumerate}
+
+如果我们想在 C++ 中将这种组合抽象为高阶函数，我们必须使用由对应于我们范畴中三个对象的三个类型参数化的模板。
+它应该接受两个根据我们的规则可组合的修饰函数，并返回第三个修饰函数：
+
+\begin{snip}{cpp}
+template<class A, class B, class C>
+function<Writer<C>(A)> compose(function<Writer<B>(A)> m1,
+                               function<Writer<C>(B)> m2)
+{
+    return [m1, m2](A x) {
+        auto p1 = m1(x);
+        auto p2 = m2(p1.first);
+        return make_pair(p2.first, p1.second + p2.second); 
+    };
+}
+\end{snip}
+现在我们可以回到之前的例子，并使用这个新模板实现 \code{toUpper} 和 \code{toWords} 的组合：
+
+\begin{snip}{cpp}
+Writer<vector<string>> process(string s) {
+    return compose<string, string, vector<string>>(
+        toUpper, toWords)(s);
+}
+\end{snip}
+向 \code{compose} 模板传递类型仍然有很多噪音。
+只要你有一个支持带有返回类型推导的广义 lambda 函数的符合 C++14 的编译器，就可以避免这种情况（这段代码归功于 Eric Niebler）：
+
+\begin{snip}{cpp}
+auto const compose = [](auto m1, auto m2) { 
+    return [m1, m2](auto x) { 
+        auto p1 = m1(x);
+        auto p2 = m2(p1.first);
+        return make_pair(p2.first, p1.second + p2.second);
+    };
+};
+\end{snip}
+在这个新定义中，\code{process} 的实现简化为：
+
+\begin{snip}{cpp}
+Writer<vector<string>> process(string s) {
+    return compose(toUpper, toWords)(s);
+}
+\end{snip}
+但我们还没有完成。我们已经在我们的新范畴中定义了组合，但恒等态射是什么？
+这些不是我们常规的恒等函数！它们必须是从类型 A 回到类型 A 的态射，这意味着它们是形式如下的修饰函数：
+
+\begin{snip}{cpp}
+Writer<A> identity(A);
+\end{snip}
+它们必须相对于组合表现得像单位元。
+如果你看我们对组合的定义，你会看到恒等态射应该不加改变地传递其参数，并且只向日志贡献一个空字符串：
+
+\begin{snip}{cpp}
+template<class A> Writer<A> identity(A x) {
+    return make_pair(x, "");
+}
+\end{snip}
+你可以很容易地让自己相信，我们刚刚定义的范畴确实是一个合法的范畴。
+特别是，我们的组合显然是结合的。
+如果你跟踪每对的第一个组件发生的事情，它只是常规的函数组合，这是结合的。
+第二个组件被连接，连接也是结合的。
+
+敏锐的读者可能会注意到，很容易将这种构造推广到任何幺半群，而不仅仅是字符串幺半群。
+我们将在 \code{compose} 内部使用 \code{mappend}，在 \code{identity} 内部使用 \code{mempty}（代替 \code{+} 和 \code{""}）。
+真的没有理由将我们自己限制在仅记录字符串。
+一个好的库作者应该能够识别使库工作的最低约束——这里日志库的唯一要求是日志具有幺半群属性。
+
+\section{Haskell 中的 Writer}
+
+同样的事情在 Haskell 中要简洁一些，我们也从编译器那里得到了更多的帮助。
+让我们从定义 \code{Writer} 类型开始：
+
+\src{snippet01}
+这里我只是定义了一个类型别名，相当于 C++ 中的 \code{typedef}（或 \code{using}）。
+类型 \code{Writer} 由类型变量 \code{a} 参数化，等价于 \code{a} 和 \code{String} 的对。
+对的语法是最小的：只是括号中的两个项目，用逗号分隔。
+
+我们的态射是从任意类型到某个 \code{Writer} 类型的函数：
+
+\src{snippet02}
+我们将把组合声明为一个有趣的中缀运算符，有时称为“鱼”：
+
+\src{snippet03}
+它是一个双参数函数，每个参数本身都是一个函数，并返回一个函数。
+第一个参数的类型是 \code{(a -> Writer b)}，第二个是 \code{(b -> Writer c)}，结果是 \code{(a -> Writer c)}。
+
+这是这个中缀运算符的定义——两个参数 \code{m1} 和 \code{m2} 出现在鱼形符号的两侧：
+
+\src{snippet04}
+结果是一个单参数 \code{x} 的 lambda 函数。
+lambda 写成反斜杠——把它想象成断了一条腿的希腊字母 $\lambda$。
+
+\code{let} 表达式允许你声明辅助变量。
+这里对 \code{m1} 的调用结果被模式匹配到一对变量 \code{(y, s1)}；
+而对 \code{m2} 的调用结果，使用第一个模式中的参数 \code{y}，被匹配到 \code{(z, s2)}。
+
+在 Haskell 中，模式匹配对是很常见的，而不是像我们在 C++ 中那样使用访问器。
+除此之外，这两种实现之间有着非常直接的对应关系。
+
+\code{let} 表达式的整体值在其 \code{in} 子句中指定：
+这里它是一对，其第一个组件是 \code{z}，第二个组件是两个字符串的连接，\code{s1++s2}。
+
+我还将为我们的范畴定义恒等态射，但出于稍后会变得清楚的原因，我将称之为 \code{return}。
+
+\src{snippet05}
+为了完整起见，让我们看看修饰函数 \code{upCase} 和 \code{toWords} 的 Haskell 版本：
+
+\src{snippet06}
+函数 \code{map} 对应于 C++ 的 \code{transform}。
+它将字符函数 \code{toUpper} 应用于字符串 \code{s}。
+辅助函数 \code{words} 定义在标准 Prelude 库中。
+
+最后，这两个函数的组合是在鱼运算符的帮助下完成的：
+
+\src{snippet07}
+
+\section{Kleisli 范畴}
+
+你可能已经猜到我并不是当场发明了这个范畴。
+它是所谓的 Kleisli 范畴的一个例子——一个基于单子的范畴。
+我们还没准备好讨论单子，但我想让你尝尝它们能做什么。
+为了我们有限的目的，Kleisli 范畴以底层编程语言的类型作为对象。
+从类型 $A$ 到类型 $B$ 的态射是从 $A$ 到使用特定修饰从 $B$ 派生的类型的函数。
+每个 Kleisli 范畴定义了自己组合这种态射的方式，以及相对于该组合的恒等态射。
+（稍后我们将看到不精确的术语“修饰”对应于范畴中自函子的概念。）
+
+我在本章中用作范畴基础的特定单子称为\newterm{Writer 单子}，它用于记录或跟踪函数的执行。
+这也是在纯计算中嵌入效应的更通用机制的一个例子。
+你之前已经看到，我们可以在集合范畴中对编程语言类型和函数进行建模（像往常一样忽略底）。
+在这里，我们将这个模型扩展到了一个稍微不同的范畴，一个态射由修饰函数表示的范畴，
+它们的组合不仅仅是将一个函数的输出传递给另一个函数的输入。
+我们还有一个自由度可以发挥：组合本身。
+事实证明，正是这个自由度使得给在命令式语言中传统上使用副作用实现的程序赋予简单的指称语义成为可能。
+
+\section{挑战}
+
+一个没有为所有可能的参数值定义的函数称为偏函数。
+它不是数学意义上的真正函数，所以它不符合标准的范畴模型。
+然而，它可以由一个返回修饰类型 \code{optional} 的函数来表示：
+
+\begin{snip}{cpp}
+template<class A> class optional {
+    bool _isValid;
+    A _value;
+public: 
+    optional()    : _isValid(false) {}
+    optional(A v) : _isValid(true), _value(v) {}
+    bool isValid() const { return _isValid; }
+    A value() const { return _value; }
+};
+\end{snip}
+例如，这是修饰函数 \code{safe\_root} 的实现：
+
+\begin{snip}{cpp}
+optional<double> safe_root(double x) {
+    if (x >= 0) return optional<double>{sqrt(x)}; 
+    else return optional<double>{};
+}
+\end{snip}
+这是挑战：
+
+\begin{enumerate}
+  \tightlist
+  \item
+        为偏函数构造 Kleisli 范畴（定义组合和恒等）。
+  \item
+        实现修饰函数 \code{safe\_reciprocal}，如果参数不为零，则返回其有效的倒数。
+  \item
+        组合函数 \code{safe\_root} 和 \code{safe\_reciprocal} 以实现 \code{safe\_root\_reciprocal}，
+        它尽可能计算 \code{sqrt(1/x)}。
+\end{enumerate}

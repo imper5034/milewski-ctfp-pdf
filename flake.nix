@@ -88,6 +88,8 @@
               trimspaces
               upquote
               wrapfig
+              xecjk
+              fandol
               xifthen
               xpatch
               xstring
@@ -159,7 +161,7 @@
               passthru.packageName = fullname;
             });
 
-          editions = [ null "scala" "ocaml" "reason" ];
+          editions = [ null "scala" "ocaml" "reason" "zh" ];
           variants = [ null "print" ];
         in
         {

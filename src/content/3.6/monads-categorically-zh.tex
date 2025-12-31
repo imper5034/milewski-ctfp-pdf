@@ -1,0 +1,311 @@
+\lettrine[lhang=0.17]{如}{果你跟程序员提起单子}，你可能会以讨论副作用结束。对数学家来说，单子是关于代数的。我们稍后会讨论代数——它们在编程中扮演着重要角色——但首先我想给你一点关于它们与单子关系的直觉。目前，这有点像是在挥手示意，但请忍耐一下。
+
+代数是关于创建、操作和求值表达式的。表达式是使用运算符构建的。考虑这个简单的表达式：
+\[x^2 + 2 x + 1\]
+这个表达式是使用像 $x$ 这样的变量，和像 $1$ 或 $2$ 这样的常数，通过像加法或乘法这样的运算符结合在一起形成的。作为程序员，我们通常将表达式视为树。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/exptree.png}
+\end{figure}
+
+\noindent
+树是容器，所以更一般地说，表达式是存储变量的容器。在范畴论中，我们将容器表示为自函子。如果我们给变量 $x$ 分配类型 $a$，我们的表达式将具有类型 $m\ a$，其中 $m$ 是构建表达式树的自函子。（非平凡的分支表达式通常使用递归定义的自函子创建。）
+
+可以在表达式上执行的最常见的操作是什么？是替换：用表达式替换变量。例如，在我们的例子中，我们可以用 $y - 1$ 替换 $X$ 得到：
+\[(y - 1)^2 + 2 (y - 1) + 1\]
+这里发生了什么：我们取了一个类型为 $m\ a$ 的表达式，并应用了一个类型为 $a \to m\ b$ 的变换（$b$ 代表 $y$ 的类型）。结果是一个类型为 $m\ b$ 的表达式。让我拼写出来：
+\[m\ a \to (a \to m\ b) \to m\ b\]
+是的，那是单子绑定的签名。
+
+那是一点动机。现在让我们进入单子的数学部分。数学家使用与程序员不同的符号。他们更喜欢用字母 $T$ 表示自函子，用希腊字母：$\mu$ 表示 \code{join}，$\eta$ 表示 \code{return}。无论是 \code{join} 还是 \code{return} 都是多态函数，所以我们可以猜测它们对应于自然变换。
+
+因此，在范畴论中，单子被定义为配备了一对自然变换 $\mu$ 和 $\eta$ 的自函子 $T$。
+
+$\mu$ 是从函子 $T^2$ 的平方回到 $T$ 的自然变换。平方只是函子与自身的组合，$T \circ T$（我们只能对自函子做这种平方）。
+\[\mu \Colon T^2 \to T\]
+这个自然变换在对象 $a$ 处的分量是态射：
+\[\mu_a \Colon T (T a) \to T a\]
+这在 $\Hask$ 中直接转化为我们对 \code{join} 的定义。
+
+$\eta$ 是恒等函子 $I$ 和 $T$ 之间的自然变换：
+\[\eta \Colon I \to T\]
+考虑到 $I$ 在对象 $a$ 上的作用只是 $a$，$\eta$ 的分量由态射给出：
+\[\eta_a \Colon a \to T a\]
+这直接转化为我们对 \code{return} 的定义。
+
+这些自然变换必须满足一些额外的定律。一种看待它的方式是，这些定律让我们为自函子 $T$ 定义一个 Kleisli 范畴。记住，$a$ 和 $b$ 之间的 Kleisli 箭头被定义为态射 $a \to T b$。两个这样的箭头的组合（我将其写为带有下标 $T$ 的圆圈）可以使用 $\mu$ 实现：
+\[g \circ_T f = \mu_c \circ (T g) \circ f\]
+其中
+\begin{gather*}
+  f \Colon a \to T b \\
+  g \Colon b \to T c
+\end{gather*}
+这里 $T$，作为一个函子，可以应用于态射 $g$。用 Haskell 符号可能更容易识别这个公式：
+
+\src{snippet01}
+或者，在分量中：
+
+\src{snippet02}
+就代数解释而言，我们只是在组合两个连续的替换。
+
+为了让 Kleisli 箭头形成一个范畴，我们希望它们的组合是结合的，并且 $\eta_a$ 是 $a$ 处的恒等 Kleisli 箭头。这个要求可以转化为 $\mu$ 和 $\eta$ 的单子定律。但是还有另一种推导这些定律的方法，使它们看起来更像幺半群定律。事实上，$\mu$ 通常被称为\emph{乘法}，而 $\eta$ 被称为\emph{单位}。
+
+粗略地说，结合律规定了将 $T$ 的立方 $T^3$ 归约为 $T$ 的两种方式必须给出相同的结果。两个单位律（左和右）规定，当 $\eta$ 应用于 $T$ 然后被 $\mu$ 归约时，我们得到回 $T$。
+
+事情有点棘手，因为我们正在组合自然变换和函子。所以稍微复习一下水平组合是必要的。例如，$T^3$ 可以看作是 $T$ 在 $T^2$ 之后的组合。我们可以对它应用两个自然变换的水平组合：
+\[I_T \circ \mu\]
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/assoc1.png}
+\end{figure}
+
+\noindent
+并得到 $T \circ T$；这可以通过应用 $\mu$ 进一步归约为 $T$。$I_T$ 是从 $T$ 到 $T$ 的恒等自然变换。你经常会看到这种类型的水平组合 $I_T \circ \mu$ 的符号缩写为 $T \circ \mu$。这个符号是明确的，因为将函子与自然变换组合是没有意义的，因此在这个上下文中 $T$ 必须意味着 $I_T$。
+
+\noindent
+我们也可以在（自）函子范畴 ${[}\cat{C}, \cat{C}{]}$ 中画出图表：
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/assoc2.png}
+\end{figure}
+
+\noindent
+或者，我们可以将 $T^3$ 视为 $T^2 \circ T$ 的组合，并对其应用 $\mu \circ T$。结果也是 $T \circ T$，这同样可以使用 $\mu$ 归约为 $T$。我们要求这两条路径产生相同的结果。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.3\textwidth]{images/assoc.png}
+\end{figure}
+
+\noindent
+类似地，我们可以将水平组合 $\eta \circ T$ 应用于恒等函子 $I$ 在 $T$ 之后的组合，以获得 $T^2$，然后可以使用 $\mu$ 归约。结果应该与我们直接将恒等自然变换应用于 \code{T} 相同。并且，通过类比，对于 $T \circ \eta$ 也应该如此。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/unitlawcomp-1.png}
+\end{figure}
+
+\noindent
+你可以说服自己，这些定律保证了 Kleisli 箭头的组合确实满足范畴的定律。
+
+单子和幺半群之间的相似之处是惊人的。我们有乘法 $\mu$，单位 $\eta$，结合律和单位律。但是我们对幺半群的定义太狭窄了，无法将单子描述为幺半群。所以让我们概括幺半群的概念。
+
+\section{幺半范畴}
+
+让我们回到幺半群的传统定义。它是一个带有二元运算和一个称为单位的特殊元素的集合。在 Haskell 中，这可以表示为一个类型类：
+
+\src{snippet03}
+二元运算 \code{mappend} 必须是结合的和单位的（即，乘以单位 \code{mempty} 是无操作）。
+
+注意，在 Haskell 中，\code{mappend} 的定义是柯里化的。它可以解释为将 \code{m} 的每个元素映射到一个函数：
+
+\src{snippet04}
+正是这种解释产生了将幺半群定义为单对象范畴的定义，其中自态射 \code{(m -> m)} 代表幺半群的元素。但是因为柯里化是内置于 Haskell 中的，我们也可以从不同的乘法定义开始：
+
+\src{snippet05}
+这里，笛卡尔积 \code{(m, m)} 成为要相乘的对的来源。
+
+这个定义提出了另一条概括路径：用范畴积替换笛卡尔积。我们可以从一个积是全局定义的范畴开始，在那里选择一个对象 \code{m}，并将乘法定义为一个态射：
+\[\mu \Colon m\times{}m \to m\]
+不过我们有一个问题：在任意范畴中，我们无法窥视对象内部，所以我们如何选择单位元素？这里有一个技巧。还记得元素选择如何等价于从单元素集合出发的函数吗？在 Haskell 中，我们可以用一个函数替换 \code{mempty} 的定义：
+
+\src{snippet06}
+单元素集合是 $\Set$ 中的终对象，所以将其推广到任何具有终对象 $t$ 的范畴是很自然的：
+\[\eta \Colon t \to m\]
+这让我们无需谈论元素就能选择单位“元素”。
+
+与我们之前将幺半群定义为单对象范畴不同，这里的幺半群定律不是自动满足的——我们必须强加它们。但是为了制定它们，我们必须建立底层范畴积本身的幺半群结构。让我们先回顾一下幺半群结构在 Haskell 中是如何工作的。
+
+我们从结合律开始。在 Haskell 中，相应的等式定律是：
+
+\src{snippet07}
+在我们将其推广到其他范畴之前，我们必须将其重写为函数（态射）的相等。我们必须将其从对单个变量的作用中抽象出来——换句话说，我们必须使用无点符号。知道笛卡尔积是一个双函子，我们可以将左侧写为：
+
+\src{snippet08}
+右侧写为：
+
+\src{snippet09}
+这几乎就是我们想要的。不幸的是，笛卡尔积不是严格结合的——\code{(x, (y, z))} 与 \code{((x, y), z)} 不同——所以我们不能只是写无点：
+
+\src{snippet10}
+另一方面，这两种对的嵌套是同构的。有一个称为结合子的可逆函数可以在它们之间转换：
+
+\src{snippet11}
+借助结合子，我们可以为 \code{mu} 编写无点结合律：
+
+\src{snippet12}
+我们可以对单位律应用类似的技巧，在新符号中，它们的形式为：
+
+\src{snippet13}
+它们可以重写为：
+
+\src{snippet14}
+同构 \code{lambda} 和 \code{rho} 分别称为左和右单位子。它们见证了单位 \code{()} 是笛卡尔积的单位（在同构意义下）：
+
+\src{snippet15}
+
+\src{snippet16}
+因此，单位律的无点版本是：
+
+\src{snippet17}
+我们使用底层笛卡尔积本身在类型范畴中表现得像幺半群乘法这一事实，为 \code{mu} 和 \code{eta} 制定了无点幺半群定律。请记住，笛卡尔积的结合律和单位律仅在同构意义下有效。
+
+事实证明，这些定律可以推广到任何具有积和终对象的范畴。范畴积确实在同构意义下是结合的，终对象也是单位，同样在同构意义下。结合子和两个单位子是自然同构。这些定律可以用交换图表示。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/assocmon.png}
+\end{figure}
+
+\noindent
+注意，因为积是一个双函子，它可以提升一对态射——在 Haskell 中这是使用 \code{bimap} 完成的。
+
+我们可以停在这里，说我们可以在任何具有范畴积和终对象的范畴之上定义幺半群。只要我们可以选择一个对象 $m$ 和两个满足幺半群定律的态射 $\mu$ 和 $\eta$，我们就有一个幺半群。但我们可以做得更好。我们不需要一个完整的范畴积来制定 $\mu$ 和 $\eta$ 的定律。回想一下，积是通过使用投影的泛构造定义的。我们在制定幺半群定律时没有使用任何投影。
+
+表现得像积但不是积的双函子称为\newterm{张量积}，通常用中缀运算符 $\otimes$ 表示。张量积的一般定义有点棘手，但我们不用担心。我们只列出它的属性——最重要的属性是在同构意义下的结合性。
+
+类似地，我们不需要对象 $t$ 是终对象。我们从未使用过它的终对象属性——即，从任何对象到它的唯一态射的存在。我们要求的是它与张量积很好地协同工作。这意味着我们希望它是张量积的单位，同样，在同构意义下。让我们把它们放在一起：
+
+幺半范畴是一个范畴 $\cat{C}$，配备了一个称为张量积的双函子：
+\[\otimes \Colon \cat{C}\times{}\cat{C} \to \cat{C}\]
+和一个称为单位对象的独特对象 $i$，以及三个分别称为结合子、左单位子和右单位子的自然同构：
+\begin{align*}
+  \alpha_{a b c} & \Colon (a \otimes b) \otimes c \to a \otimes (b \otimes c) \\
+  \lambda_a      & \Colon i \otimes a \to a                                   \\
+  \rho_a         & \Colon a \otimes i \to a
+\end{align*}
+（还有一个用于简化四重张量积的一致性条件。）
+
+重要的是，张量积描述了许多熟悉的双函子。特别是，它适用于积、余积，正如我们稍后将看到的，适用于自函子的组合（以及一些更深奥的积，如 Day 卷积）。幺半范畴将在丰富范畴的制定中发挥重要作用。
+
+\section{幺半范畴中的幺半群}
+
+我们现在准备在更一般的幺半范畴设置中定义幺半群。我们从选择一个对象 $m$ 开始。使用张量积，我们可以形成 $m$ 的幂。$m$ 的平方是 $m \otimes m$。形成 $m$ 的立方有两种方式，但它们通过结合子是同构的。对于 $m$ 的更高次幂也是如此（这就是我们需要一致性条件的地方）。为了形成一个幺半群，我们需要选择两个态射：
+\begin{align*}
+  \mu  & \Colon m \otimes m \to m \\
+  \eta & \Colon i \to m
+\end{align*}
+其中 $i$ 是我们张量积的单位对象。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/monoid-1.jpg}
+\end{figure}
+
+\noindent
+这些态射必须满足结合律和单位律，可以用以下交换图表示：
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/assoctensor.jpg}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/unitmon.jpg}
+\end{figure}
+
+\noindent
+注意，张量积必须是一个双函子，这一点至关重要，因为我们需要提升态射对以形成诸如 $\mu \otimes \id$ 或 $\eta \otimes \id$ 之类的积。这些图表只是我们之前关于范畴积结果的直接推广。
+
+\section{单子作为幺半群}
+
+幺半群结构出现在意想不到的地方。一个这样的地方是函子范畴。如果你眯起眼睛，你可能会把函子组合看作一种乘法形式。问题是并非任何两个函子都可以组合——一个的目标范畴必须是另一个的源范畴。这只是态射组合的通常规则——正如我们所知，函子确实是范畴 $\Cat$ 中的态射。但是就像自态射（循环回同一对象的态射）总是可组合的一样，自函子也是如此。对于任何给定的范畴 $\cat{C}$，从 $\cat{C}$ 到 $\cat{C}$ 的自函子形成函子范畴 ${[}\cat{C}, \cat{C}{]}$。它的对象是自函子，态射是它们之间的自然变换。我们可以从这个范畴中取任意两个对象，比如自函子 $F$ 和 $G$，并产生第三个对象 $F \circ G$——即它们的组合的自函子。
+
+自函子组合是张量积的好候选者吗？首先，我们必须确定它是一个双函子。它能用来提升一对态射——这里是自然变换吗？张量积的 \code{bimap} 模拟的签名看起来像这样：
+\[\mathit{bimap} \Colon (a \to b) \to (c \to d) \to (a \otimes c \to b \otimes d)\]
+如果你用自函子替换对象，用自然变换替换箭头，用组合替换张量积，你会得到：
+\[(F \to F') \to (G \to G') \to (F \circ G \to F' \circ G')\]
+你可能会认出这是水平组合的特例。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/horizcomp.png}
+\end{figure}
+
+\noindent
+我们还可以使用恒等自函子 $I$，它可以作为自函子组合——我们的新张量积——的单位。此外，函子组合是结合的。事实上，结合律和单位律是严格的——不需要结合子或两个单位子。所以自函子形成一个严格的幺半范畴，以函子组合作为张量积。
+
+这个范畴中的幺半群是什么？它是一个对象——即一个自函子 $T$；和两个态射——即自然变换：
+\begin{gather*}
+  \mu \Colon T \circ T \to T \\
+  \eta \Colon I \to T
+\end{gather*}
+不仅如此，这里是幺半群定律：
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.4\textwidth]{images/assoc.png}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.5\textwidth]{images/unitlawcomp.png}
+\end{figure}
+
+\noindent
+它们正是我们之前看到的单子定律。现在你明白了 Saunders Mac Lane 的名言：
+
+\begin{quote}
+  总而言之，单子只是自函子范畴中的一个幺半群。
+\end{quote}
+你可能在函数式编程会议的 T 恤上看到过这句话。
+
+\section{来自伴随的单子}
+
+一个\hyperref[adjunctions]{伴随}\footnote{参见第 18 章关于\hyperref[adjunctions]{伴随}。} $L \dashv R$，是一对在两个范畴 $\cat{C}$ 和 $\cat{D}$ 之间往返的函子。有两种组合它们的方式，产生两个自函子，$R \circ L$ 和 $L \circ R$。根据伴随，这些自函子通过两个称为单位和余单位的自然变换与恒等函子相关联：
+\begin{gather*}
+  \eta \Colon I_{\cat{D}} \to R \circ L \\
+  \varepsilon \Colon L \circ R \to I_{\cat{C}}
+\end{gather*}
+我们立即看到伴随的单位看起来就像单子的单位。事实证明，自函子 $R \circ L$ 确实是一个单子。我们所需要的只是定义适当的 $\mu$ 来配合 $\eta$。那是我们的自函子的平方和自函子本身之间的自然变换，或者，用伴随函子来说：
+\[R \circ L \circ R \circ L \to R \circ L\]
+确实，我们可以使用余单位来折叠中间的 $L \circ R$。$\mu$ 的确切公式由水平组合给出：
+\[\mu = R \circ \varepsilon \circ L\]
+单子定律遵循伴随的单位和余单位满足的恒等式以及交换律。
+
+我们在 Haskell 中看不到很多从伴随派生的单子，因为伴随通常涉及两个范畴。然而，指数或函数对象的定义是一个例外。这是形成这个伴随的两个自函子：
+\begin{gather*}
+  L z = z\times{}s \\
+  R b = s \Rightarrow b
+\end{gather*}
+你可能会认出它们的组合是熟悉的状态单子：
+\[R (L z) = s \Rightarrow (z\times{}s)\]
+我们在 Haskell 中见过这个单子：
+
+\src{snippet18}
+让我们也将伴随转化为 Haskell。左函子是积函子：
+
+\src{snippet19}
+右函子是 Reader 函子：
+
+\src{snippet20}
+它们形成伴随：
+
+\src{snippet21}
+你可以很容易地说服自己，Reader 函子在积函子之后的组合确实等价于状态函子：
+
+\src{snippet22}
+正如预期的那样，伴随的 \code{unit} 等价于状态单子的 \code{return} 函数。\code{counit} 通过求值作用于其参数的函数来起作用。这可以识别为函数 \code{runState} 的非柯里化版本：
+
+\src{snippet23}
+（非柯里化，因为在 \code{counit} 中它作用于一对）。
+
+我们现在可以将状态单子的 \code{join} 定义为自然变换 $\mu$ 的一个分量。为此，我们需要三个自然变换的水平组合：
+\[\mu = R \circ \varepsilon \circ L\]
+换句话说，我们需要将余单位 $\varepsilon$ 偷运过一层 Reader 函子。我们不能直接调用 \code{fmap}，因为编译器会选择 \code{State} 函子的那个，而不是 \code{Reader} 函子的那个。但回想一下，Reader 函子的 \code{fmap} 只是左函数组合。所以我们将直接使用函数组合。
+
+我们必须首先剥离数据构造函数 \code{State} 以暴露 \code{State} 函子内部的函数。这是使用 \code{runState} 完成的：
+
+\src{snippet24}
+然后我们将它与余单位左组合，余单位由 \code{uncurry runState} 定义。最后，我们将它穿回 \code{State} 数据构造函数：
+
+\src{snippet25}
+这确实是 \code{State} 单子的 \code{join} 的实现。
+
+事实证明，不仅每个伴随都会产生一个单子，反之亦然：每个单子都可以分解为两个伴随函子的组合。不过，这种分解不是唯一的。
+
+我们将在下一节讨论另一个自函子 $L \circ R$。

@@ -1,0 +1,9 @@
+\lettrine[lraise=-0.03,loversize=0.08]{本}{书}由 \urlref{https://hmemcpy.com}{Igal Tabachnik} 编译，通过将 Bartosz Milewski 的原始文本转换为 \LaTeX{} 格式，首先使用 \urlref{https://mercury.postlight.com/web-parser/}{Mercury Web Parser} 抓取原始 WordPress 博客文章以获得干净的 HTML 内容，使用 \urlref{https://www.crummy.com/software/BeautifulSoup/}{Beautiful Soup} 进行修改和调整，最后使用 \urlref{https://pandoc.org/}{Pandoc} 转换为 \LaTeX{}。
+
+字体是正文使用的 Linux Libertine 和标题使用的 Linux Biolinum，均由 Philipp H. Poll 设计。打字机字体是由 Raph Levien 创建并由 Dimosthenis Kaponis 和 Takashi Tanigawa 以 Inconsolata \acronym{LGC} 形式补充的 Inconsolata。封面字体是 Alegreya，由 Juan Pablo del Peral 设计。
+
+原始书籍版面设计和排版由 Andres Raba 完成。语法高亮使用的是 \urlref{https://github.com/hugomaiavieira/pygments-style-github}{Hugo Maia Vieira} 的 Pygments “GitHub” 风格。
+\ifdefined\OPTCustomLanguage{%
+    \input{content/\OPTCustomLanguage/colophon}
+  }
+\fi
